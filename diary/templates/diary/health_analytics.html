@@ -52,17 +52,17 @@
                     <p class="chart-summary-caption">Середнє за період</p>
                     <p class="chart-summary-value"><strong data-average>—</strong><span>{{ metric.unit }}</span></p>
                 </div>
+                {% if metric.key == 'pressure' %}
+                <div class="chart-pressure-details">
+                    <div><span class="chart-dot chart-dot-systolic"></span><span>Систолічний</span><strong data-systolic>—</strong></div>
+                    <div><span class="chart-dot chart-dot-diastolic"></span><span>Діастолічний</span><strong data-diastolic>—</strong></div>
+                </div>
+                {% endif %}
                 <div class="chart-assessment" data-assessment hidden>
                     <span class="chart-risk-badge" data-risk></span>
                     <p>Оцінка останнього вимірювання.</p>
                 </div>
             </div>
-            {% if metric.key == 'pressure' %}
-            <div class="chart-pressure-details">
-                <div><span class="chart-dot chart-dot-systolic"></span><span>Систолічний</span><strong data-systolic>—</strong></div>
-                <div><span class="chart-dot chart-dot-diastolic"></span><span>Діастолічний</span><strong data-diastolic>—</strong></div>
-            </div>
-            {% endif %}
             <p class="analytics-chart-empty" hidden></p>
             <div class="analytics-chart-canvas" hidden>
                 <canvas role="img" aria-label="Динаміка показника «{{ metric.label }}»"></canvas>

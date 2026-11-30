@@ -6,30 +6,61 @@
 
 {% block content %}
 <section class="doctors-page" aria-labelledby="doctors-title">
-    <h1 id="doctors-title">Запис до лікаря</h1>
+    <div class="doctors-filter-panel">
+        <h1 id="doctors-title">Виберіть лікаря</h1>
+        <form method="get" class="doctors-search" role="search" autocomplete="off">
+            {% if selected_specialty %}<input type="hidden" name="specialty" value="{{ selected_specialty }}">{% endif %}
+            <input type="search" id="doctor-list-search" name="q" value="{{ doctor_search }}"
+                   autocomplete="off" aria-label="ПІБ або спеціальність лікаря" placeholder="ПІБ або спеціальність">
+            <button type="submit">Знайти</button>
+            <a href="{% url 'doctors_list' %}{% if selected_specialty %}?specialty={{ selected_specialty|urlencode }}{% endif %}">Очистити</a>
+        </form>
+        <nav class="doctors-specialty-filters" aria-label="Спеціалізації лікарів">
+            <a href="{% url 'doctors_list' %}{% if doctor_search %}?q={{ doctor_search|urlencode }}{% endif %}"{% if not selected_specialty %} aria-current="true"{% endif %}>Усі</a>
+            {% for specialty in specialties %}
+                <a data-specialty href="?specialty={{ specialty|urlencode }}{% if doctor_search %}&amp;q={{ doctor_search|urlencode }}{% endif %}"{% if selected_specialty == specialty %} aria-current="true"{% endif %}>{{ specialty }}</a>
+            {% endfor %}
+            <details class="doctors-more-specialties" hidden>
+                <summary>Інші</summary>
+                <div class="doctors-more-options"></div>
+            </details>
+        </nav>
+        <p class="doctors-search-status" role="status"></p>
+    </div>
     <div class="doctors-list">
         {% for doctor in doctors %}
             <article class="doctor-item">
                 <img src="{% static 'diary/images/doctor-avatar.svg' %}"
-                     class="doctor-item-avatar" width="90" height="90" alt="">
-                <h2 class="doctor-item-name">{{ doctor.username }}</h2>
-                <p class="doctor-item-specialty">
-                    {{ doctor.doctor_profile.specialty|default:"Спеціальність не вказана" }}
-                </p>
-                <p class="doctor-item-experience">
-                    {% if doctor.doctor_profile %}
-                        Стаж: {{ doctor.doctor_profile.year_of_experience }} р.
-                    {% else %}
-                        Стаж не вказано
+                     class="doctor-item-avatar" width="76" height="76" alt="">
+                <div class="doctor-item-info">
+                    <h2 class="doctor-item-name">{{ doctor.username }}</h2>
+                    <div class="doctor-item-meta">
+                        <p class="doctor-item-specialty">
+                            {{ doctor.doctor_profile.specialty|default:"Спеціальність не вказана" }}
+                        </p>
+                        <p class="doctor-item-experience">
+                            {% if doctor.doctor_profile %}
+                                Стаж: {{ doctor.doctor_profile.year_of_experience }} р.
+                            {% else %}
+                                Стаж не вказано
+                            {% endif %}
+                        </p>
+                    </div>
+                    {% if doctor.doctor_profile.description %}
+                        <p class="doctor-item-description">{{ doctor.doctor_profile.description }}</p>
                     {% endif %}
-                </p>
+                </div>
                 <a href="{% url 'book_appointment' doctor.id %}"
                    class="doctor-book-link"
                    aria-label="Записатись до лікаря {{ doctor.username }}">Записатись</a>
             </article>
         {% empty %}
-            <p class="doctors-empty">Наразі немає доступних лікарів.</p>
+            <p class="doctors-empty">{% if selected_specialty or doctor_search %}За цими фільтрами лікарів не знайдено. <a href="{% url 'doctors_list' %}">Скинути фільтри</a>{% else %}Наразі немає доступних лікарів.{% endif %}</p>
         {% endfor %}
     </div>
 </section>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'diary/js/doctors-search.js' %}" defer></script>
 {% endblock %}

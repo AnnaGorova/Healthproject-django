@@ -11,8 +11,13 @@ class DoctorProfileForm(forms.ModelForm):
 
     class Meta:
         model = DoctorProfile
-        fields = ['specialty', 'year_of_experience', 'phone']
+        fields = ['specialty', 'year_of_experience', 'phone', 'description']
         widgets = {
+            'description': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 4,
+                'placeholder': 'Коротко опишіть, із чим ви допомагаєте пацієнтам',
+            }),
             'specialty': forms.TextInput(attrs={
                 'class': 'form-control',
                 'placeholder': 'Наприклад: Терапевт'
@@ -38,4 +43,5 @@ class DoctorProfileForm(forms.ModelForm):
         }
         help_texts = {
             'phone': 'Формат: +380XXXXXXXXX',
+            'description': 'До 500 символів. Опис буде видно пацієнтам у списку лікарів.',
         }

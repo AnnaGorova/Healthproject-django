@@ -2,11 +2,6 @@
 .health-theme .content-wrapper:has(> .analytics-page) {
     padding: 0;
 }
-@media (min-width: 769px) {
-    .health-theme .main-content:has(.top-header .patient-search) > .content-wrapper:has(> .analytics-page) {
-        margin-left: 24px;
-    }
-}
 .analytics-page .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .health-theme .analytics-page .dynamics-periods { padding: 3px; border-radius: 9px; background: #dbead7; }
 .health-theme .analytics-page .dynamics-periods a { padding: 6px 10px; border-radius: 6px; }
@@ -109,15 +104,65 @@
 }
 .analytics-chart-card h3 { margin: 0 0 8px; }
 .analytics-chart-card .chart-assessment { margin-top: 8px; }
-.analytics-chart-card .chart-pressure-details {
-    justify-self: start;
-    margin-top: 12px;
+.health-theme .analytics-chart-card .chart-pressure-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 6px;
+    padding: 5px 8px;
+    order: 1;
+    flex-basis: 100%;
+}
+.health-theme .analytics-chart-card .chart-pressure-details > div {
+    gap: 5px;
+    margin: 0;
+}
+.analytics-chart-card[data-overview-metric="pressure"] { container: analytics-pressure-chart / inline-size; }
+@container analytics-pressure-chart (min-width: 415px) {
+    .analytics-chart-card .analytics-chart-summary {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: center;
+        gap: 8px;
+    }
+    .health-theme .analytics-chart-card .chart-pressure-details {
+        order: 0;
+        flex-direction: column;
+        justify-self: center;
+        margin-top: 0;
+    }
+    .analytics-chart-card .chart-assessment {
+        grid-column: 3;
+        justify-self: end;
+    }
 }
 .analytics-chart-canvas { position: relative; height: 210px; margin-top: 16px; }
 .analytics-chart-empty { margin: 16px 0 0; }
 .analytics-table-scroll { overflow-x: auto; }
 .health-theme .analytics-statistics table { width: 100%; margin-top: 16px; border-collapse: collapse; background: #f7f9f8; color: #243640; font-size: 13px; }
 .health-theme .analytics-statistics th, .health-theme .analytics-statistics td { padding: 12px; border-bottom: 1px solid #dfe9e2; text-align: left; color: #243640; background: transparent; }
+@media (min-width: 1101px) {
+    .analytics-chart-grid { gap: 12px; }
+    .analytics-chart-card { padding: 12px; }
+    .analytics-chart-card h3 { margin-bottom: 6px; }
+    .analytics-chart-summary {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px 12px;
+    }
+    .analytics-chart-card .chart-assessment { margin-top: 0; }
+    .analytics-chart-card .chart-assessment p { margin-top: 4px; }
+    .analytics-chart-canvas { height: 180px; margin-top: 8px; }
+    .health-theme .analytics-statistics table { table-layout: fixed; font-size: 15px; }
+    .health-theme .analytics-statistics thead th:first-child { width: 44%; }
+    .health-theme .analytics-statistics thead th:not(:first-child),
+    .health-theme .analytics-statistics td { text-align: center; }
+    .health-theme .analytics-statistics td { font-variant-numeric: tabular-nums; }
+}
 @media (max-width: 1100px) {
     .analytics-chart-grid { grid-template-columns: minmax(0, 1fr); }
     .health-theme .analytics-page .parameters-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -185,8 +230,6 @@
     .analytics-chart-card .chart-assessment { margin-top: 0; }
     .analytics-chart-card .chart-assessment p { max-width: 125px; margin-top: 2px; }
     .analytics-chart-card .chart-risk-badge { padding: 3px 6px; }
-    .analytics-chart-card .chart-pressure-details { margin-top: 6px; padding: 6px 8px; }
-    .analytics-chart-card .chart-pressure-details > div + div { margin-top: 4px; }
     .analytics-chart-canvas { height: 180px; margin-top: 6px; }
     .analytics-chart-empty { margin-top: 6px; }
 }

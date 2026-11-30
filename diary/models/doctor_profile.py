@@ -12,6 +12,7 @@ class DoctorProfile(models.Model):
     )
 
     specialty = models.CharField(max_length=100, verbose_name="Спеціальність")
+    description = models.TextField("Опис", max_length=500, blank=True)
     year_of_experience = models.PositiveIntegerField (default=0 , verbose_name="Стаж роботи")
     phone = models.CharField(
             max_length=20, 

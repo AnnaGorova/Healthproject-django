@@ -237,7 +237,7 @@
 @media screen and (min-width: 769px) and (max-width: 1100px) {
     .health-theme .app-container {
         grid-template-columns: 224px minmax(0, 1fr);
-        gap: 16px;
+        row-gap: 16px;
         padding: 16px;
     }
     .health-theme .sidebar-header { padding: 24px 12px 12px 22px; }
@@ -401,7 +401,7 @@
         justify-content: space-between;
     }
     .health-theme .main-content:has(.home-health-parameters) > .content-wrapper {
-        margin: 0 0 0 24px;
+        margin: 0;
         padding: 0;
     }
 }

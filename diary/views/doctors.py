@@ -238,13 +238,32 @@ def users_list(request):
 @login_required
 def doctors_list(request):
     """Список всіх лікарів"""
-    doctors = UserProfile.objects.filter(
+    doctors = UserProfile.objects.select_related('doctor_profile').filter(
         role='doctor',
         user__is_active=True,
     )
-    
+    specialties = (
+        doctors.exclude(doctor_profile__specialty__isnull=True)
+        .exclude(doctor_profile__specialty='')
+        .order_by('doctor_profile__specialty')
+        .values_list('doctor_profile__specialty', flat=True)
+        .distinct()
+    )
+    specialty = request.GET.get('specialty', '').strip()
+    search = request.GET.get('q', '').strip()
+    if specialty:
+        doctors = doctors.filter(doctor_profile__specialty=specialty)
+    for term in search.split():
+        doctors = doctors.filter(
+            models.Q(username__icontains=term)
+            | models.Q(doctor_profile__specialty__icontains=term)
+        )
+
     return render(request, 'diary/doctors_list.html', {
         'doctors': doctors,
+        'specialties': specialties,
+        'selected_specialty': specialty,
+        'doctor_search': search,
     })
 
 
