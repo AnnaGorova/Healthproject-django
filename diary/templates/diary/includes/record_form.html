@@ -1,6 +1,7 @@
 {% load static %}
 
-<form method="post" class="record-create-form" autocomplete="off">
+<div class="record-mobile-date" hidden></div>
+<form id="health-record-form" method="post" class="record-create-form" autocomplete="off">
     {% csrf_token %}
     {% if form.errors %}
         <div class="record-form-errors" role="alert">
@@ -9,10 +10,14 @@
         </div>
     {% endif %}
     <section class="record-section" aria-labelledby="wellbeing-title">
+        <div class="record-wellbeing-heading">
         <h3 id="wellbeing-title">
-            <img src="{% static 'diary/images/tabler_mood-happy.svg' %}" width="32" height="32" alt="Самопочуття">
+            <img src="{% static 'diary/images/tabler_mood-happy.svg' %}" width="32" height="32" alt="">
             Самопочуття
         </h3>
+            {% include "diary/includes/record_date.html" %}
+        </div>
+        <script src="{% static 'diary/js/record-date.js' %}" defer></script>
         <div class="record-fields-grid">
             {% include "diary/includes/record_form_field.html" with field=form.well_being only %}
             {% include "diary/includes/record_form_field.html" with field=form.mood only %}

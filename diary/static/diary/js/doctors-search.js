@@ -4,6 +4,7 @@ const doctorsSearchInput = doctorsSearchForm.elements.q;
 const doctorsResults = doctorsPage.querySelector('.doctors-list');
 const doctorsSpecialties = doctorsPage.querySelector('.doctors-specialty-filters');
 const doctorsSearchStatus = doctorsPage.querySelector('.doctors-search-status');
+const doctorsMobileLayout = window.matchMedia('(max-width: 700px)');
 let doctorsSearchTimer;
 let doctorsSearchRequest;
 
@@ -17,7 +18,8 @@ function fitDoctorSpecialties() {
     const widths = links.map(link => link.getBoundingClientRect().width);
     const totalWidth = widths.reduce((total, width) => total + width, 0) + gap * (links.length - 1);
 
-    more.hidden = totalWidth <= availableWidth;
+    const mobileVisibleLimit = 3; // «Усі» and two specialties.
+    more.hidden = totalWidth <= availableWidth && (!doctorsMobileLayout.matches || links.length <= mobileVisibleLimit);
     if (more.hidden) {
         more.open = false;
         return;
@@ -29,7 +31,11 @@ function fitDoctorSpecialties() {
         occupied += widths[visible] + gap;
         visible++;
     }
-    options.append(...links.slice(visible));
+    if (doctorsMobileLayout.matches) visible = mobileVisibleLimit;
+    const overflow = links.slice(visible);
+    more.hidden = overflow.length === 0;
+    if (more.hidden) more.open = false;
+    options.append(...overflow);
 }
 
 async function updateDoctorResults() {
@@ -78,4 +84,5 @@ doctorsSearchInput.addEventListener('input', queueDoctorSearch);
 doctorsSearchInput.addEventListener('compositionend', queueDoctorSearch);
 fitDoctorSpecialties();
 new ResizeObserver(fitDoctorSpecialties).observe(doctorsSpecialties);
+doctorsMobileLayout.addEventListener('change', fitDoctorSpecialties);
 document.fonts.ready.then(fitDoctorSpecialties);

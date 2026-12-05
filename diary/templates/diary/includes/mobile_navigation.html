@@ -6,7 +6,7 @@
         {% include "diary/includes/mobile_nav_link.html" with route="my_records" icon="diary/images/my-records.svg" label="Записи" %}
         {% include "diary/includes/mobile_nav_link.html" with route="health_analytics" icon="diary/images/analytics-nav.svg" label="Аналітика" %}
     {% elif role == 'doctor' %}
-        {% include "diary/includes/mobile_nav_link.html" with route="doctor_dashboard" icon="diary/images/analytics-nav.svg" label="Дашборд" %}
+        {% include "diary/includes/mobile_nav_link.html" with route="doctor_dashboard" icon="diary/images/analytics-nav.svg" label="Огляд роботи" %}
         {% include "diary/includes/mobile_nav_link.html" with route="doctor_patients" icon="diary/images/create-record.svg" label="Пацієнти" %}
         {% include "diary/includes/mobile_nav_link.html" with route="manage_schedule" icon="diary/images/akar-icons_calendar.svg" label="Розклад" %}
     {% else %}

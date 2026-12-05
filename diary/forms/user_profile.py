@@ -1,5 +1,6 @@
 from django import forms
 from ..models import UserProfile
+from datetime import date
 import re
 
 class UserProfileForm(forms.ModelForm):
@@ -70,6 +71,12 @@ class UserProfileForm(forms.ModelForm):
             'phone': 'Формат: +380XXXXXXXXX',
         }
 
+
+    def clean_date_of_birth(self):
+        birth_date = self.cleaned_data.get('date_of_birth')
+        if birth_date and birth_date < date(1900, 1, 1):
+            raise forms.ValidationError('Дата народження має бути не раніше 01.01.1900.')
+        return birth_date
 
     def clean_username(self):
         value = self.cleaned_data.get('username', '')

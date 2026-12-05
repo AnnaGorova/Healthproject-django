@@ -1,0 +1,22 @@
+<div class="doctor-work-canvas" hidden>
+    <canvas id="{{ chart_id }}" role="img" aria-labelledby="{{ title_id }}"></canvas>
+</div>
+<div class="doctor-work-chart-scroll" tabindex="0" role="region" aria-labelledby="{{ title_id }}">
+    <ol class="doctor-work-chart" aria-label="{{ list_label }}">
+        {% for entry in entries %}
+            <li>
+                <span class="doctor-work-chart-track" aria-hidden="true">
+                    <span class="doctor-work-chart-bar" style="--bar-height: {{ entry.height }}%">
+                        {% for segment in entry.segments %}
+                            {% if segment.count %}
+                                <span class="doctor-work-status-color status-{{ segment.status }}" style="--status-count: {{ segment.count }}"></span>
+                            {% endif %}
+                        {% endfor %}
+                    </span>
+                </span>
+                <time datetime="{{ entry.day|date:'Y-m-d' }}">{{ entry.day|date:"d.m" }}</time>
+                <strong{% if not entry.count %} class="doctor-work-chart-zero"{% endif %} title="{% for segment in entry.segments %}{{ segment.label }}: {{ segment.count }}{% if not forloop.last %}, {% endif %}{% endfor %}">{{ entry.count }}</strong>
+            </li>
+        {% endfor %}
+    </ol>
+</div>

@@ -11,7 +11,8 @@ body {
 .landing-page {
     position: relative;
     max-width: 1440px;
-    min-height: min(156.3542vw, 2251.5px);
+    min-height: 100svh;
+    overflow: clip;
     margin: 0 auto;
     padding: clamp(20px, 2.5vw, 40px);
     background: #dbead7 url("../images/landing-background-screens-uk.png") center top / 100% auto no-repeat;
@@ -24,7 +25,7 @@ body {
 .landing-brand small { display: block; margin-top: 4px; color: #1b303e; font-size: 10px; }
 .landing-header nav { flex-wrap: wrap; gap: 24px; }
 .landing-header nav a { color: #1b303e; font-size: 13px; text-decoration: none; }
-.landing-header nav a:hover { text-decoration: underline; }
+.landing-header nav a:not(.landing-button):hover { text-decoration: underline; }
 .landing-button {
     display: inline-flex;
     align-items: center;
@@ -139,7 +140,7 @@ body {
 .landing-card h2 { margin: 0 0 20px; font-size: 24px; font-weight: 500; line-height: 1.4; }
 .landing-card h2 span { color: #176b3b; }
 .landing-card > p:last-child { margin: 0; font-size: 14px; line-height: 1.7; }
-.landing-more { display: grid; place-items: center; min-height: 160px; }
+.landing-more { display: grid; place-items: center; }
 a:focus-visible { outline: 3px solid #176b67; outline-offset: 5px; }
 @media (min-width: 701px) and (max-width: 1024px) {
     .landing-header {
@@ -178,7 +179,6 @@ a:focus-visible { outline: 3px solid #176b67; outline-offset: 5px; }
 
 @media (max-width: 700px) {
     .landing-page {
-        min-height: 100svh;
         padding: 16px 16px 32px;
         background-image: linear-gradient(155deg, #f1f8ef 0, #dbead7 520px);
     }
@@ -282,9 +282,6 @@ a:focus-visible { outline: 3px solid #176b67; outline-offset: 5px; }
         font-size: 22px;
     }
 
-    .landing-more {
-        min-height: 80px;
-    }
 }
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }

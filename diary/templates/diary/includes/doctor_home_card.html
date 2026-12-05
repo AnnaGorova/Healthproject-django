@@ -1,0 +1,63 @@
+{% load static %}
+<article class="doctor-home-card">
+    <span class="doctor-home-card-icon" aria-hidden="true">
+        <img src="{% static icon %}" width="24" height="24" alt="">
+    </span>
+    <div class="doctor-home-card-info">
+        <h3>{{ heading }}</h3>
+        <p class="doctor-home-count">{{ caption }} — <strong>{{ count }}</strong></p>
+    </div>
+    <div class="doctor-home-card-actions">
+    {% url destination as section_url %}
+    <a href="{{ section_url }}" class="doctor-home-details"
+       data-doctor-home-dialog="{{ section }}-dialog"
+       aria-haspopup="dialog" aria-label="Детальніше про розділ «{{ heading }}»">Детальніше</a>
+    <a href="{% url destination %}" class="doctor-work-button"
+       aria-label="Відкрити розділ «{{ heading }}»">Відкрити сторінку</a>
+    </div>
+    <dialog id="{{ section }}-dialog" class="doctor-home-dialog" aria-labelledby="{{ section }}-dialog-title">
+        <div class="doctor-home-dialog-header">
+            <span class="doctor-home-dialog-icon" aria-hidden="true">
+                <img src="{% static icon %}" width="22" height="22" alt="">
+            </span>
+            <h3 id="{{ section }}-dialog-title" tabindex="-1" autofocus>{{ heading }}</h3>
+            <form method="dialog">
+                <button type="submit" class="doctor-home-dialog-close" aria-label="Закрити">×</button>
+            </form>
+        </div>
+        <div class="doctor-home-dialog-body">
+            {% with preview=entries|slice:":10" %}
+                {% if preview %}
+                    <ul>
+                        {% for item in preview %}
+                            <li>
+                                <a href="{% url item_destination item.pk %}">
+                                    <span class="doctor-home-entry-name">{% firstof item.patient.username item.username item.user.username %}</span>
+                                    {% if item.date %}
+                                        <time datetime="{{ item.date|date:'c' }}">{{ item.date|date:"d.m.Y H:i" }}</time>
+                                    {% elif item.created_at %}
+                                        <time datetime="{{ item.created_at|date:'c' }}">{{ item.created_at|date:"d.m.Y H:i" }}</time>
+                                    {% endif %}
+                                    <span class="doctor-home-entry-arrow" aria-hidden="true">›</span>
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="doctor-home-dialog-empty">
+                        {% if section == 'doctor-today' %}На сьогодні візитів немає.
+                        {% elif section == 'doctor-questions' %}За останні 24 години нових звернень немає.
+                        {% elif section == 'doctor-new-records' %}За останні 24 години нових записів немає.
+                        {% else %}За останні 24 години нових пацієнтів немає.{% endif %}
+                    </p>
+                {% endif %}
+            {% endwith %}
+        </div>
+        <div class="doctor-home-dialog-actions">
+            {% if count > 10 %}
+                <a href="{{ section_url }}" class="doctor-home-details">Усі результати</a>
+            {% endif %}
+            <a href="{{ section_url }}" class="doctor-work-button">Відкрити сторінку <span aria-hidden="true">→</span></a>
+        </div>
+    </dialog>
+</article>

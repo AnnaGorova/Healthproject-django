@@ -94,28 +94,11 @@
     {% elif user.userprofile.role == 'doctor' and not user.is_superuser %}
         <section class="doctor-home" aria-labelledby="doctor-home-title">
             <h2 id="doctor-home-title">Важливі повідомлення</h2>
-            <p class="doctor-home-period">Нові дані за останні 7 днів. Звернення — усі, що очікують відповіді.</p>
             <div class="doctor-home-summary">
-                <article>
-                    <h3>Нові звернення</h3>
-                    <p class="doctor-home-count">{{ new_questions|length }}</p>
-                    <a href="{% url 'doctor_dashboard' %}#doctor-questions" class="doctor-work-button">Детальніше</a>
-                </article>
-                <article>
-                    <h3>Нові записи</h3>
-                    <p class="doctor-home-count">{{ new_records_count }}</p>
-                    <a href="{% url 'doctor_dashboard' %}#doctor-new-records" class="doctor-work-button">Детальніше</a>
-                </article>
-                <article>
-                    <h3>Нові пацієнти</h3>
-                    <p class="doctor-home-count">{{ new_patients_count }}</p>
-                    <a href="{% url 'doctor_dashboard' %}#doctor-new-patients" class="doctor-work-button">Детальніше</a>
-                </article>
-                <article>
-                    <h3>Нові прийоми</h3>
-                    <p class="doctor-home-count">{{ new_appointments_count }}</p>
-                    <a href="{% url 'doctor_dashboard' %}#doctor-new-appointments" class="doctor-work-button">Детальніше</a>
-                </article>
+                {% include "diary/includes/doctor_home_card.html" with heading="Нові звернення" caption="Звернень від пацієнтів за останні 24 години" count=new_questions.count section="doctor-questions" destination="all_questions" entries=new_questions item_destination="answer_question" icon="diary/images/my-questions.svg" only %}
+                {% include "diary/includes/doctor_home_card.html" with heading="Нові записи" caption="Записів від пацієнтів за останні 24 години" count=new_records_count section="doctor-new-records" destination="records" entries=new_records item_destination="record_detail" icon="diary/images/my-records.svg" only %}
+                {% include "diary/includes/doctor_home_card.html" with heading="Нові пацієнти" caption="Пацієнтів, які вперше записалися за останні 24 години" count=new_patients_count section="doctor-new-patients" destination="doctor_patients" entries=new_patients item_destination="patient_card" icon="diary/images/doctor-avatar.svg" only %}
+                {% include "diary/includes/doctor_home_card.html" with heading="Сьогоднішні візити" caption="Візитів на сьогодні" count=today_appointments.count section="doctor-today" destination="doctor_appointments" entries=today_appointments item_destination="appointment_detail" icon="diary/images/calendar.svg" only %}
             </div>
         </section>
     {% else %}
@@ -127,5 +110,7 @@
         <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
         <script src="{% static 'diary/js/health-charts.js' %}"></script>
         <script src="{% static 'diary/js/home.js' %}"></script>
+    {% elif doctor_home %}
+        <script src="{% static 'diary/js/doctor-home.js' %}" defer></script>
     {% endif %}
 {% endblock %}

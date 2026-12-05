@@ -5,10 +5,14 @@
 
 {% block content %}
 <div class="record-create">
-    <h2 class="record-create-title">Редагувати запис</h2>
-    <p class="record-edit-meta">
-        Запис №{{ record.id }} · {{ record.date|date:"d.m.Y H:i" }}
-    </p>
+    <div class="record-edit-heading">
+        <div>
+            <h2 class="record-create-title">Редагувати запис</h2>
+            <p class="record-edit-meta">
+                Запис №{{ record.id }} · {{ record.date|date:"d.m.Y H:i" }}
+            </p>
+        </div>
+    </div>
     {% url 'record_detail' record.id as back_url %}
     {% include "diary/includes/record_form.html" with submit_label="Зберегти зміни" back_url=back_url back_label="Назад до запису" %}
 </div>

@@ -51,6 +51,16 @@
                         <div id="patient-search-results" class="patient-search-results" hidden></div>
                         <span id="patient-search-status" class="patient-search-label" role="status"></span>
                     </div>
+                {% elif doctor_home %}
+                    <form class="patient-search" action="{% url 'doctor_patients' %}" method="get" role="search">
+                        <div class="patient-search-control">
+                            <button class="doctor-home-search-submit" type="submit" aria-label="Знайти пацієнта">
+                                <img src="{% static 'diary/images/search.svg' %}" width="24" height="24" alt="">
+                            </button>
+                            <input type="search" id="patient-search-input" name="search" aria-label="Пошук пацієнтів"
+                                   placeholder="Пошук пацієнтів за ім’ям або телефоном…">
+                        </div>
+                    </form>
                 {% else %}
                     <h1>{% block page_title %}Головна{% endblock %}</h1>
                 {% endif %}

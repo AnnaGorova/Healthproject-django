@@ -50,6 +50,7 @@ class HomeView(TemplateView):
             from .doctors import get_doctor_home_context
 
             context.update(get_doctor_home_context(profile))
+            context['doctor_home'] = True
             return context
         if not profile or profile.role != 'patient' or user.is_superuser:
             return context

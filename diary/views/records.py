@@ -216,8 +216,6 @@ def create_record(request):
                 return redirect('my_records')
             except Exception as e:
                     messages.error(request, f"Помилка при збереженні: {e}")
-        else:
-            messages.error(request, "Будь ласка, виправте помилки у формі.")
     else:
         form = HealthRecordForm()
     return render (request, 'diary/create_record.html', {'form': form})
