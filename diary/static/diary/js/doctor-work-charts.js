@@ -55,7 +55,11 @@
                     legend: { display: false },
                 },
                 scales: {
-                    x: { stacked: true, grid: { display: false }, ticks: { maxRotation: 0, maxTicksLimit: 15 } },
+                    x: {
+                        stacked: true,
+                        grid: { display: false },
+                        ticks: { autoSkip: true, maxRotation: 0, autoSkipPadding: 6, maxTicksLimit: 12 },
+                    },
                     y: { stacked: true, beginAtZero: true, suggestedMax: 1, ticks: { precision: 0 } },
                 },
             },

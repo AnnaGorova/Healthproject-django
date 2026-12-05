@@ -212,7 +212,20 @@
     scrollbar-width: thin;
 }
 .health-theme .doctor-work-chart-scroll:focus-visible { outline: 2px solid #57966a; outline-offset: 2px; }
-.health-theme .doctor-work-canvas { position: relative; height: 200px; margin-top: 12px; }
+.health-theme .doctor-work-canvas {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    height: 200px;
+    margin-top: 12px;
+}
+.health-theme .doctor-work-canvas > canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+}
 .health-theme .doctor-work-stats :is(.doctor-work-canvas, .doctor-work-chart-scroll, .doctor-work-status-ring)[hidden] {
     display: none;
 }
@@ -350,6 +363,7 @@
 }
 .health-theme .doctor-work-questions .doctor-work-status-legend {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+    margin-top: 14px;
 }
 @media (max-width: 1000px) {
     .health-theme .doctor-work-charts { grid-template-columns: minmax(0, 1fr); }
