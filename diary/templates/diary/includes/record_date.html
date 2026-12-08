@@ -2,38 +2,12 @@
 
 <div class="record-field">
     {{ form.record_day.label_tag }}
-    <div class="record-date-control">
+    <div class="record-date-control" data-uk-calendar data-calendar-year>
         {{ form.record_day }}
-        <details class="record-date-picker" lang="uk" hidden>
-            <summary aria-label="Вибрати дату з календаря">
-                <img src="{% static 'diary/images/akar-icons_calendar.svg' %}" width="18" height="18" alt="">
-            </summary>
-            <div class="record-date-calendar">
-                {% for name, month, year, weeks in form.calendar_months %}
-                    <p>{{ name }} {{ year }}</p>
-                    <table aria-label="{{ name }} {{ year }}">
-                        <thead><tr><th>Пн</th><th>Вт</th><th>Ср</th><th>Чт</th><th>Пт</th><th>Сб</th><th>Нд</th></tr></thead>
-                        <tbody>
-                            {% for week in weeks %}
-                                <tr>
-                                    {% for day in week %}
-                                        <td>
-                                            {% if day.month == month %}
-                                                <button type="button" data-day="{{ day|date:'d.m.Y' }}"
-                                                        aria-label="{{ day|date:'d.m.Y' }}"
-                                                        {% if day == form.today %}aria-current="date"{% endif %}
-                                                        {% if day < form.earliest_day or day > form.today %}disabled{% endif %}>{{ day.day }}</button>
-                                            {% endif %}
-                                        </td>
-                                    {% endfor %}
-                                </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                {% endfor %}
-            </div>
-        </details>
+        <button type="button" class="record-date-toggle" aria-label="Вибрати дату з календаря" hidden>
+            <img src="{% static 'diary/images/akar-icons_calendar.svg' %}" width="18" height="18" alt="">
+        </button>
+        <input type="date" min="0001-01-01" max="{{ form.today|date:'Y-m-d' }}" tabindex="-1" aria-hidden="true" hidden>
     </div>
-    <small class="record-field-help" id="{{ form.record_day.auto_id }}_helptext">{{ form.record_day.help_text }}</small>
     {{ form.record_day.errors }}
 </div>

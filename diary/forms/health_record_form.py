@@ -1,5 +1,4 @@
-from calendar import Calendar
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from django import forms
 from django.utils import timezone
@@ -8,10 +7,6 @@ from ..models import HealthRecord
 
 
 class HealthRecordForm(forms.ModelForm):
-    calendar_month_names = (
-        'Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень',
-        'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень',
-    )
     record_day = forms.DateField(
         label='Дата запису',
         input_formats=['%d.%m.%Y', '%Y-%m-%d'],
@@ -20,7 +15,6 @@ class HealthRecordForm(forms.ModelForm):
             attrs={'placeholder': 'ДД.ММ.РРРР'},
         ),
         error_messages={'invalid': 'Введіть дату у форматі ДД.ММ.РРРР.'},
-        help_text='Сьогодні або до 7 днів тому.',
     )
        
     class Meta:
@@ -79,30 +73,13 @@ class HealthRecordForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.today = timezone.localdate()
-        self.earliest_day = self.today - timedelta(days=7)
         self.original_day = timezone.localdate(self.instance.date) if self.instance.pk else self.today
-        date_field = self.fields['record_day']
-        if self.earliest_day <= self.original_day <= self.today:
-            self.initial['record_day'] = self.original_day
-        else:
-            date_field.required = False
-            date_field.help_text += (
-                f' Поточна дата запису — {self.original_day:%d.%m.%Y}. '
-                'Залиште поле порожнім, щоб зберегти її.'
-            )
-
-    @property
-    def calendar_months(self):
-        months = dict.fromkeys((day.year, day.month) for day in (self.earliest_day, self.today))
-        return [
-            (self.calendar_month_names[month - 1], month, year, Calendar().monthdatescalendar(year, month))
-            for year, month in months
-        ]
+        self.initial['record_day'] = self.original_day
 
     def clean_record_day(self):
         day = self.cleaned_data['record_day']
-        if day is not None and not self.earliest_day <= day <= self.today:
-            raise forms.ValidationError('Виберіть сьогоднішню дату або один із попередніх 7 днів.')
+        if day > self.today:
+            raise forms.ValidationError('Дата запису не може бути в майбутньому.', code='future_date')
         return day
 
     def save(self, commit=True):

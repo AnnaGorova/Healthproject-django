@@ -80,17 +80,11 @@
     --work-question-new: #916019;
     --work-question-answered: #257544;
     --work-question-closed: #536783;
-    --work-surface-glow: #cce7d0;
-    --work-surface-tint: #e5f2e6;
     border: 1px solid #bdd8c3;
-    background:
-        radial-gradient(ellipse at 100% 0%, var(--work-surface-glow), transparent 60%),
-        linear-gradient(145deg, var(--work-surface-tint), #f7faf7 52%);
+    background: #f7faf8;
     box-shadow: 0 6px 20px rgb(43 91 62 / 8%);
 }
 .health-theme .doctor-work-stats.doctor-work-questions {
-    --work-surface-glow: #c9e4e5;
-    --work-surface-tint: #e2f1f1;
     border-color: #bbd7d9;
 }
 .health-theme .doctor-work-period {
@@ -123,7 +117,7 @@
     border: 1px solid var(--total-border);
     border-block-start: 3px solid var(--total-accent);
     border-radius: 12px;
-    background: linear-gradient(145deg, var(--total-tint) 24%, #fbfdfb);
+    background: var(--total-tint);
     color: #1b303e;
 }
 .health-theme .doctor-work-total-all {
@@ -183,11 +177,10 @@
     padding: 14px 16px;
     border: 1px solid #dae7db;
     border-radius: 12px;
-    background: linear-gradient(145deg, #e8f4e9, #fbfdfb 54%);
+    background: #fbfdfb;
 }
 .health-theme .doctor-work-chart-panel.doctor-work-status {
     border-color: #d0dedf;
-    background: linear-gradient(155deg, #e6f0f3, #fbfdfb 58%);
 }
 .health-theme .doctor-work-chart-panel h3 {
     display: flex;
@@ -340,7 +333,7 @@
 .health-theme .doctor-work-questions .doctor-work-chart-scroll {
     padding: 10px 8px 6px;
     border: 1px solid #d0e2e3;
-    background: linear-gradient(180deg, #f3fafa, #fbfdfb);
+    background: #fbfdfb;
 }
 .health-theme .doctor-work-questions-actions {
     display: flex;
@@ -482,7 +475,7 @@
     margin: -12px -16px 12px;
     padding: 12px 16px;
     border-bottom: 1px solid #d7e7da;
-    background: linear-gradient(105deg, #dceee0, #f2f8f3);
+    background: #e8f3ea;
 }
 .health-theme .doctor-home-dialog-icon {
     display: grid;
@@ -2106,7 +2099,7 @@ body.health-theme {
     gap: 16px;
     margin-bottom: 28px;
     border-color: #c7ddce;
-    background: linear-gradient(105deg, #e4f1e8, #f7f9f8);
+    background: #f7faf8;
     box-shadow: none;
 }
 
@@ -4288,7 +4281,7 @@ body.health-theme::before {
     border: 1px solid #a9cbb2;
     border-inline-start: 3px solid #83b192;
     border-radius: 14px;
-    background: linear-gradient(90deg, #e3f1e6, #f7faf8 150px);
+    background: #f7faf8;
 }
 
 .health-theme .doctor-item:focus-within,
@@ -4391,19 +4384,6 @@ body.health-theme::before {
         column-gap: 18px;
         padding-block: 18px;
     }
-    .health-theme .doctor-item,
-    .health-theme .doctor-home-card,
-    .health-theme .my-appointments .patient-appointment-card,
-    .health-theme .patient-question-inbox .doctor-inbox-card {
-        background: linear-gradient(
-            90deg,
-            #e3f1e6,
-            #f7faf8 150px,
-            #f7faf8 50%,
-            #bfdfc5 calc(100% - 90px),
-            #a8d3b0
-        );
-    }
     .health-theme .doctor-item-avatar { grid-row: auto; }
     .health-theme .doctor-item-name { font-size: 20px; }
     .health-theme .doctor-item-description { max-width: 70ch; font-size: 14px; }
@@ -4435,11 +4415,6 @@ body.health-theme::before {
     .health-theme .doctor-item {
         gap: 8px 10px;
         padding: 12px;
-    }
-    .health-theme .doctor-item,
-    .health-theme .my-appointments .patient-appointment-card,
-    .health-theme .patient-question-inbox .doctor-inbox-card {
-        background: linear-gradient(90deg, #e3f1e6, #f7faf8 82px);
     }
     .health-theme .doctor-item-avatar { width: 56px; height: 56px; }
     .health-theme .doctor-book-link { min-width: 120px; }
@@ -4879,6 +4854,7 @@ body.health-theme::before {
 }
 .health-theme .record-wellbeing-heading .record-field .errorlist { flex-basis: 100%; }
 .health-theme .record-date-control {
+    position: relative;
     display: flex;
     gap: 4px;
     width: min(100%, 150px);
@@ -4887,32 +4863,24 @@ body.health-theme::before {
     min-height: 34px;
     padding: 4px 7px;
 }
-.health-theme .record-date-picker { position: relative; }
-.health-theme .record-date-picker summary {
+.health-theme .record-date-control > [hidden] { display: none; }
+.health-theme .record-date-toggle {
     display: grid;
     place-items: center;
+    flex: none;
     width: 34px;
-    height: 100%;
     min-height: 34px;
+    padding: 0;
     border: 1px solid #b3d5b4;
     border-radius: 8px;
-    list-style: none;
+    background: transparent;
     cursor: pointer;
 }
-.health-theme .record-date-picker summary::-webkit-details-marker { display: none; }
-.health-theme .record-date-calendar {
-    position: absolute;
-    z-index: 10;
-    inset: calc(100% + 4px) 0 auto auto;
-    width: min(250px, calc(100vw - 32px));
-    max-height: 50vh;
-    overflow: auto;
-    padding: 8px;
-    border: 1px solid #b3d5b4;
-    border-radius: 10px;
-    background: #f7f9f8;
-    box-shadow: 0 6px 18px #1b303e26;
-    text-align: center;
+.health-theme .record-date-control .booking-calendar-year {
+    width: 66px;
+    min-height: 34px;
+    padding: 3px 6px;
+    border-width: 1px;
 }
 .health-theme .record-edit-heading {
     margin-bottom: 14px;
@@ -4942,7 +4910,6 @@ body.health-theme::before {
         flex: 1 1 0;
         min-width: 0;
     }
-    .health-theme .record-mobile-date .record-date-picker { flex: none; }
     .health-theme .record-mobile-date :is(.record-field-help, .errorlist) { flex-basis: 100%; }
     .health-theme .record-wellbeing-heading { position: relative; gap: 6px; }
     .health-theme .record-wellbeing-heading .record-field {
@@ -4950,24 +4917,10 @@ body.health-theme::before {
         justify-content: flex-start;
     }
     .health-theme .record-wellbeing-heading .record-field .record-field-help { text-align: start; }
-    .health-theme .record-date-picker { position: static; }
-    .health-theme .record-date-calendar { inset-inline: 0 auto; width: min(250px, 100%); }
-    .health-theme .record-mobile-date .record-date-calendar { inset-inline-start: 12px; width: min(250px, calc(100% - 24px)); }
+    .health-theme .record-date-control { position: static; }
+    .health-theme .record-date-control .booking-calendar { inset-inline: 0 auto; }
+    .health-theme .record-mobile-date .booking-calendar { inset-inline-start: 12px; width: min(300px, calc(100% - 24px)); }
 }
-.health-theme .record-date-calendar p { margin: 4px 0; font-weight: 600; }
-.health-theme .record-date-calendar table { width: 100%; table-layout: fixed; font-size: 12px; }
-.health-theme .record-date-calendar button {
-    width: 100%;
-    min-height: 26px;
-    padding: 0;
-    border: 0;
-    border-radius: 5px;
-    background: #dceee0;
-    color: #164b31;
-    cursor: pointer;
-}
-.health-theme .record-date-calendar button:disabled { background: transparent; color: #667784; cursor: default; }
-.health-theme .record-date-calendar button[aria-current="date"] { background: #166534; color: white; }
 .health-theme .record-field label,
 .health-theme .record-pressure legend {
     display: block;

@@ -17,6 +17,7 @@
         </h3>
             {% include "diary/includes/record_date.html" %}
         </div>
+        <script src="{% static 'diary/js/booking-calendar.js' %}" defer></script>
         <script src="{% static 'diary/js/record-date.js' %}" defer></script>
         <div class="record-fields-grid">
             {% include "diary/includes/record_form_field.html" with field=form.well_being only %}
