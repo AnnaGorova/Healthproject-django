@@ -5,9 +5,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Тимчасово: settings.py використовує стару назву Europe/Kiev.
-# Можна прибрати, коли TIME_ZONE зміниться на Europe/Kyiv.
-RUN apt-get update && apt-get install -y --no-install-recommends tzdata-legacy && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends tzdata && rm -rf /var/lib/apt/lists/*
 
 RUN useradd --create-home --uid 1000 appuser
 
