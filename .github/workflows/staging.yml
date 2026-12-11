@@ -41,6 +41,9 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+      # settings.py використовує стару назву Europe/Kiev; на новому образі runner її немає
+      - name: Install legacy timezone names
+        run: sudo apt-get update && sudo apt-get install -y tzdata-legacy
       - run: pip install -r requirements.txt
       - run: python manage.py check
       - run: python manage.py test --noinput
