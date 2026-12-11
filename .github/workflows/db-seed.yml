@@ -36,7 +36,7 @@ jobs:
       DEPLOY_USER: admin
       SG_ID: sg-0cb82a80a46178a82
       AWS_REGION: eu-north-1
-      DB_HOST: ${{ vars.DB_HOST }}
+      DB_HOST: shb-db.cdee2m4cs8en.eu-north-1.rds.amazonaws.com
       DB_NAME: healthbridge_staging
       # Версія клієнта для pg_dump має бути не нижчою за версію RDS
       PG_IMAGE: postgres:16
