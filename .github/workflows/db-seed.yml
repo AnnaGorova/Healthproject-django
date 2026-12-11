@@ -1,0 +1,145 @@
+name: DB seed (staging)
+
+# Запуск вручну: Actions -> DB seed (staging) -> Run workflow.
+# Фікстура Django лежить у db/seeds/*.json у гілці staging.
+#   commit=false: loaddata виконується в транзакції і відкочується (перевірка).
+#   commit=true:  спершу pg_dump у /opt/shb/backups, потім loaddata.
+# Потрібні: secret DB_SEED_PASSWORD (лише літери/цифри, напр. openssl rand -hex 24)
+#           variable DB_HOST (адреса RDS)
+
+on:
+  workflow_dispatch:
+    inputs:
+      file:
+        description: "Шлях до фікстури, напр. db/seeds/test-users.json"
+        required: true
+      commit:
+        description: "true = застосувати, false = лише перевірка (відкат)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  seed:
+    # Як і деплой: працює тільки з гілки staging
+    if: github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-latest
+    # Та сама група, що й у деплою, щоб вони не йшли одночасно
+    concurrency:
+      group: staging-deploy
+      cancel-in-progress: false
+    env:
+      DEPLOY_HOST: "13.53.125.115"
+      DEPLOY_USER: admin
+      SG_ID: sg-0cb82a80a46178a82
+      AWS_REGION: eu-north-1
+      DB_HOST: ${{ vars.DB_HOST }}
+      DB_NAME: healthbridge_staging
+      # Версія клієнта для pg_dump має бути не нижчою за версію RDS
+      PG_IMAGE: postgres:16
+      FILE: ${{ inputs.file }}
+      DO_COMMIT: ${{ inputs.commit }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate fixture
+        run: |
+          case "$FILE" in
+            db/seeds/*.json) test -f "$FILE" ;;
+            *) echo "Only db/seeds/*.json allowed" >&2; exit 1 ;;
+          esac
+          python3 - "$FILE" <<'PY'
+          import json, sys
+          data = json.load(open(sys.argv[1], encoding="utf-8"))
+          if not isinstance(data, list):
+              sys.exit("Fixture must be a JSON list")
+          bad = {"sessions.session", "admin.logentry",
+                 "contenttypes.contenttype", "auth.permission"}
+          found = sorted({r.get("model") for r in data} & bad)
+          if found:
+              sys.exit("Not allowed in seed: " + ", ".join(found))
+          print(f"{len(data)} records, structure OK")
+          PY
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      # Відкриваємо SSH лише для IP цього запуску
+      - name: Open SSH for this runner only
+        run: |
+          RUNNER_IP=$(curl -fsS https://checkip.amazonaws.com | tr -d '\n')
+          echo "RUNNER_IP=$RUNNER_IP" >> "$GITHUB_ENV"
+          aws ec2 authorize-security-group-ingress --group-id "$SG_ID" --protocol tcp --port 22 --cidr "${RUNNER_IP}/32"
+          sleep 5
+
+      - name: Prepare SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -T 10 -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+
+      - name: Backup and load fixture
+        env:
+          DB_SEED_PASSWORD: ${{ secrets.DB_SEED_PASSWORD }}
+        run: |
+          MODE=$([ "$DO_COMMIT" = "true" ] && echo apply || echo dryrun)
+          echo "Mode: $MODE, file: $FILE"
+
+          scp "$FILE" "$DEPLOY_USER@$DEPLOY_HOST:/tmp/fixture.json"
+
+          # Рядок підключення з паролем іде через stdin у файл з правами 600,
+          # тож у списку процесів і логах його немає
+          ssh "$DEPLOY_USER@$DEPLOY_HOST" 'umask 077; cat > /tmp/seed.env' \
+            <<< "DATABASE_URL=postgres://dev_seed:${DB_SEED_PASSWORD}@${DB_HOST}:5432/${DB_NAME}?sslmode=require"
+
+          ssh "$DEPLOY_USER@$DEPLOY_HOST" "MODE=$MODE PG_IMAGE=$PG_IMAGE bash -s" <<'EOF'
+          set -euo pipefail
+          cd /opt/shb
+          trap 'rm -f /tmp/fixture.json /tmp/seed.env' EXIT
+
+          [ -s .current_image ] || { echo "No .current_image, deploy first" >&2; exit 1; }
+          export WEB_IMAGE="$(cat .current_image)"
+          set -a; . /tmp/seed.env; set +a
+
+          # Одноразовий контейнер із поточного образу, але з БД під юзером dev_seed
+          dc() {
+            docker compose run --rm --no-deps -T -e DATABASE_URL \
+              -v /tmp/fixture.json:/tmp/fixture.json:ro web "$@"
+          }
+
+          if [ "$MODE" = "apply" ]; then
+            mkdir -p backups
+            OUT="backups/pre-seed-$(date +%F-%H%M%S).sql.gz"
+            docker run --rm -e DATABASE_URL "$PG_IMAGE" sh -c 'pg_dump "$DATABASE_URL"' | gzip > "$OUT"
+            echo "Backup saved: $OUT"
+            # Лишаємо 10 останніх бекапів (диск на free tier обмежений)
+            ls -1t backups/pre-seed-*.sql.gz | tail -n +11 | xargs -r rm --
+            dc python manage.py loaddata /tmp/fixture.json
+            echo "Fixture loaded and committed"
+          else
+            dc python manage.py shell -c "
+          from django.db import transaction
+          from django.core.management import call_command
+          with transaction.atomic():
+              call_command('loaddata', '/tmp/fixture.json')
+              transaction.set_rollback(True)
+          print('DRY RUN OK: fixture loads fine, all changes rolled back')
+          "
+          fi
+          EOF
+
+      # Закриваємо SSH завжди, навіть якщо крок вище впав
+      - name: Close SSH
+        if: always()
+        run: |
+          if [ -n "${RUNNER_IP:-}" ]; then
+            aws ec2 revoke-security-group-ingress --group-id "$SG_ID" --protocol tcp --port 22 --cidr "${RUNNER_IP}/32" || true
+          fi
