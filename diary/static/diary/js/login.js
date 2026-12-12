@@ -18,6 +18,15 @@ function togglePassword(inputId = 'password') {
     }
 }
 
+document.querySelectorAll('.password-reset-password .toggle-password').forEach(button => {
+    const inputId = button.getAttribute('aria-controls');
+    button.addEventListener('click', () => {
+        togglePassword(inputId);
+        button.setAttribute('aria-pressed', String(button.classList.contains('is-visible')));
+    });
+    button.hidden = false;
+});
+
 const loginForm = document.querySelector('.login-form-panel form');
 const loginLoading = document.getElementById('login-loading');
 const loginSubmit = loginForm?.querySelector('.login-submit');

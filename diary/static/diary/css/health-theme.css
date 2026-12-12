@@ -3587,6 +3587,12 @@ body.health-theme::before {
 }
 .health-theme .password-reset-card h2 { margin: 0; font-size: 24px; line-height: 1.3; }
 .health-theme .password-reset-card p { margin: 8px 0 16px; color: #52657c; font-size: 14px; }
+.health-theme .password-reset-brand { display: block; margin-bottom: 12px; }
+.health-theme .password-reset-card .password-reset-note {
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: #e6f1e8;
+}
 .health-theme .password-reset-card form { display: grid; gap: 8px; }
 .health-theme .password-reset-card label { font-size: 14px; }
 .health-theme .password-reset-card input {
@@ -3600,7 +3606,50 @@ body.health-theme::before {
     color: inherit;
     font: inherit;
 }
-.health-theme .password-reset-card button { width: 100%; margin-top: 6px; cursor: pointer; }
+.health-theme .password-reset-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px 20px;
+    border: 1px solid #166534;
+    border-radius: 999px;
+    background: #166534;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+.health-theme .password-reset-action:is(:hover, :focus-visible) { background: #12532b; color: #fff; }
+.health-theme .password-reset-card form > .password-reset-action { width: 100%; margin-top: 6px; }
+.health-theme .password-reset-actions { display: flex; justify-content: center; }
+.health-theme .password-reset-card h2 + form { margin-top: 16px; }
+.health-theme .password-reset-field { display: grid; gap: 4px; }
+.health-theme .password-reset-password { position: relative; }
+.health-theme .password-reset-password input { padding-inline-end: 48px; }
+.health-theme .password-reset-password .toggle-password {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 2px;
+    width: 42px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #52657c;
+    cursor: pointer;
+}
+.health-theme .password-reset-password .toggle-password.is-visible::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 10px;
+    width: 22px;
+    border-top: 2px solid currentColor;
+    transform: rotate(45deg);
+}
+.health-theme .password-reset-card .errorlist { margin: 0; padding-inline-start: 18px; }
+.health-theme .password-reset-card .errorlist { color: #a32d38; font-size: 13px; }
 
 .health-theme .content-wrapper:has(> .admin-home-errors) {
     padding: 0;

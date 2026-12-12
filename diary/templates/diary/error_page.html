@@ -1,0 +1,32 @@
+{% load static %}
+<!doctype html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Помилка{% endblock %} — Smart Health Bridge</title>
+    <link rel="stylesheet" href="{% static 'diary/css/health-theme.css' %}">
+    <link rel="stylesheet" href="{% static 'diary/css/error-page.css' %}">
+</head>
+<body class="health-theme">
+    <div class="health-background" aria-hidden="true">
+        <span class="health-blob health-blob-left"></span>
+        <span class="health-blob health-blob-right"></span>
+        <span class="health-blob health-blob-right-bottom"></span>
+    </div>
+    <main class="site-error">
+        <div class="site-error-brand">
+            <img src="{% static 'diary/images/logo.svg' %}" width="42" height="40" alt="">
+            <span>Smart Health Bridge</span>
+        </div>
+        <p class="site-error-code">{% block code %}{% endblock %}</p>
+        <h1>{% block heading %}{% endblock %}</h1>
+        <p class="site-error-description">{% block description %}{% endblock %}</p>
+        <div class="site-error-actions">
+            <a href="{% url 'home' %}">На головну</a>
+            <a class="site-error-back" href="{% url 'home' %}"
+               onclick="if (history.length > 1) { history.back(); return false; }">Назад</a>
+        </div>
+    </main>
+</body>
+</html>
