@@ -1,0 +1,1727 @@
+[
+  {
+    "model": "diary.healthrecord",
+    "pk": 1,
+    "fields": {
+      "user": 5,
+      "date": "2026-10-03T13:25:46.776Z",
+      "updated_at": "2026-10-07T18:02:29.035Z",
+      "well_being": "Задовільно",
+      "temperature": 36.6,
+      "heart_rate": 72,
+      "spo2": 98,
+      "pressure_systolic": 120,
+      "pressure_diastolic": 80,
+      "blood_sugar": 5.5,
+      "weight": 65.5,
+      "sleep_hours": 7.5,
+      "steps": 8500,
+      "water_intake": 2000,
+      "calories": 2100,
+      "mood": "good",
+      "pain_level": 2,
+      "energy_level": null,
+      "complaints": "Легка втома наприкінці дня.",
+      "comment": "Демонстраційний запис. Показники внесено після вечірнього вимірювання.",
+      "is_active": true
+    }
+  },
+  {
+    "model": "diary.healthrecord",
+    "pk": 2,
+    "fields": {
+      "user": 5,
+      "date": "2026-10-03T13:25:46.791Z",
+      "updated_at": "2026-10-07T18:15:27.701Z",
+      "well_being": "Бадьоро",
+      "temperature": 37.2,
+      "heart_rate": 85,
+      "spo2": 97,
+      "pressure_systolic": 125,
+      "pressure_diastolic": 82,
+      "blood_sugar": 5.8,
+      "weight": 65.3,
+      "sleep_hours": 6.0,
+      "steps": 5000,
+      "water_intake": 1500,
+      "calories": 1800,
+      "mood": "okay",
+      "pain_level": 4,
+      "energy_level": null,
+      "complaints": "Скарг немає.",
+      "comment": "Демонстраційний запис. Показники внесено після вечірнього вимірювання.",
+      "is_active": true
+    }
+  },
+  {
+    "model": "diary.healthrecord",
+    "pk": 3,
+    "fields": {
+      "user": 5,
+      "date": "2026-10-03T13:25:46.800Z",
+      "updated_at": "2026-10-07T18:02:29.035Z",
+      "well_being": "Добре",
+      "temperature": 36.8,
+      "heart_rate": 75,
+      "spo2": 98,
+      "pressure_systolic": 118,
+      "pressure_diastolic": 78,
+      "blood_sugar": 5.4,
+      "weight": 65.4,
+      "sleep_hours": 8.0,
+      "steps": 10000,
+      "water_intake": 2200,
+      "calories": 2100,
+      "mood": "great",
+      "pain_level": 1,
+      "energy_level": null,
+      "complaints": "Скарг немає.",
+      "comment": "Демонстраційний запис. Показники внесено після вечірнього вимірювання.",
+      "is_active": true
+    }
+  },
+  {
+    "model": "diary.healthrecord",
+    "pk": 4,
+    "fields": {
+      "user": 6,
+      "date": "2026-10-03T13:25:46.812Z",
+      "updated_at": "2026-10-07T18:02:29.034Z",
+      "well_being": "Задовільно",
+      "temperature": 36.5,
+      "heart_rate": 68,
+      "spo2": 99,
+      "pressure_systolic": 115,
+      "pressure_diastolic": 75,
+      "blood_sugar": 5.2,
+      "weight": 80.0,
+      "sleep_hours": 7.0,
+      "steps": 7000,
+      "water_intake": 1800,
+      "calories": 2300,
+      "mood": "good",
+      "pain_level": 0,
+      "energy_level": null,
+      "complaints": "Легка втома наприкінці дня.",
+      "comment": "Демонстраційний запис. Показники внесено після вечірнього вимірювання.",
+      "is_active": true
+    }
+  },
+  {
+    "model": "diary.healthrecord",
+    "pk": 5,
+    "fields": {
+      "user": 6,
+      "date": "2026-10-03T13:25:46.823Z",
+      "updated_at": "2026-10-07T18:15:27.699Z",
+      "well_being": "Бадьоро",
+      "temperature": 37.5,
+      "heart_rate": 90,
+      "spo2": 96,
+      "pressure_systolic": 130,
+      "pressure_diastolic": 85,
+      "blood_sugar": 6.0,
+      "weight": 79.5,
+      "sleep_hours": 5.5,
+      "steps": 4000,
+      "water_intake": 1200,
+      "calories": 1700,
+      "mood": "bad",
+      "pain_level": 6,
+      "energy_level": null,
+      "complaints": "Скарг немає.",
+      "comment": "Демонстраційний запис. Показники внесено після вечірнього вимірювання.",
+      "is_active": true
+    }
+  },
+  {
+    "model": "diary.healthrecord",
+    "pk": 7,
+    "fields": {
+      "user": 12,
+      "date": "2026-10-07T18:21:23.104Z",
+      "updated_at": "2026-10-07T18:21:32.200Z",
+      "well_being": "Задовільно",
+      "temperature": null,
+      "heart_rate": null,
+      "spo2": null,
+      "pressure_systolic": null,
+      "pressure_diastolic": null,
+      "blood_sugar": null,
+      "weight": null,
+      "sleep_hours": 8.0,
+      "steps": 10000,
+      "water_intake": 2000,
+      "calories": 1500,
+      "mood": "good",
+      "pain_level": 0,
+      "energy_level": 8,
+      "complaints": "Легка втома наприкінці дня.",
+      "comment": "Демонстраційний запис. Показники внесено після вечірнього вимірювання.",
+      "is_active": true
+    }
+  },
+  {
+    "model": "diary.healthrecord",
+    "pk": 9,
+    "fields": {
+      "user": 5,
+      "date": "2026-11-07T06:27:33.728Z",
+      "updated_at": "2026-11-07T06:27:33.728Z",
+      "well_being": "Добре",
+      "temperature": 36.6,
+      "heart_rate": 85,
+      "spo2": 98,
+      "pressure_systolic": 100,
+      "pressure_diastolic": 60,
+      "blood_sugar": 3.5,
+      "weight": 60.0,
+      "sleep_hours": 3.0,
+      "steps": 3,
+      "water_intake": 3,
+      "calories": 3,
+      "mood": "good",
+      "pain_level": 0,
+      "energy_level": 3,
+      "complaints": "Скарг немає.",
+      "comment": "Демонстраційний запис. Показники внесено після вечірнього вимірювання.",
+      "is_active": true
+    }
+  },
+  {
+    "model": "diary.healthrecord",
+    "pk": 10,
+    "fields": {
+      "user": 5,
+      "date": "2026-11-07T06:30:09.058Z",
+      "updated_at": "2026-11-07T06:43:06.645Z",
+      "well_being": "Задовільно",
+      "temperature": 36.5,
+      "heart_rate": 84,
+      "spo2": 99,
+      "pressure_systolic": 100,
+      "pressure_diastolic": 60,
+      "blood_sugar": 4.0,
+      "weight": 61.0,
+      "sleep_hours": 8.0,
+      "steps": 100000,
+      "water_intake": 2000,
+      "calories": 1500,
+      "mood": "good",
+      "pain_level": 0,
+      "energy_level": 7,
+      "complaints": "Легка втома наприкінці дня.",
+      "comment": "Демонстраційний запис. Показники внесено після вечірнього вимірювання.",
+      "is_active": true
+    }
+  },
+  {
+    "model": "diary.healthrecord",
+    "pk": 11,
+    "fields": {
+      "user": 5,
+      "date": "2026-11-07T06:45:19.406Z",
+      "updated_at": "2026-11-07T06:45:34.651Z",
+      "well_being": "Бадьоро",
+      "temperature": 37.5,
+      "heart_rate": 96,
+      "spo2": 98,
+      "pressure_systolic": 90,
+      "pressure_diastolic": 60,
+      "blood_sugar": 4.0,
+      "weight": 85.0,
+      "sleep_hours": 8.0,
+      "steps": 6000,
+      "water_intake": 2000,
+      "calories": 1500,
+      "mood": "good",
+      "pain_level": 0,
+      "energy_level": 7,
+      "complaints": "Скарг немає.",
+      "comment": "Демонстраційний запис. Показники внесено після вечірнього вимірювання.",
+      "is_active": true
+    }
+  },
+  {
+    "model": "diary.question",
+    "pk": 1,
+    "fields": {
+      "patient": 5,
+      "doctor": 2,
+      "phone": "+380000000000",
+      "question": "Чи видно в кабінеті час наступного прийому?",
+      "answer": "Так, дата й час вказані в розділі «Мої записи до лікаря».",
+      "status": "closed",
+      "created_at": "2026-10-03T13:21:12.867Z",
+      "answered_at": "2026-11-07T14:01:53.235Z"
+    }
+  },
+  {
+    "model": "diary.question",
+    "pk": 2,
+    "fields": {
+      "patient": 5,
+      "doctor": 1,
+      "phone": "+380000000000",
+      "question": "Де знайти висновок після прийому?",
+      "answer": "",
+      "status": "new",
+      "created_at": "2026-10-03T13:26:52.677Z",
+      "answered_at": null
+    }
+  },
+  {
+    "model": "diary.question",
+    "pk": 3,
+    "fields": {
+      "patient": 6,
+      "doctor": 2,
+      "phone": "+380000000000",
+      "question": "Чи можна додати вимірювання за вчора?",
+      "answer": "Так, у щоденнику виберіть потрібну дату під час створення запису.",
+      "status": "answered",
+      "created_at": "2026-10-03T13:26:52.690Z",
+      "answered_at": "2026-10-03T13:26:52.690Z"
+    }
+  },
+  {
+    "model": "diary.question",
+    "pk": 4,
+    "fields": {
+      "patient": 5,
+      "doctor": 1,
+      "phone": "+380000000000",
+      "question": "Де переглянути записи за останній місяць?",
+      "answer": "Відкрийте «Моя аналітика» та виберіть потрібний період.",
+      "status": "closed",
+      "created_at": "2026-10-03T13:26:52.712Z",
+      "answered_at": null
+    }
+  },
+  {
+    "model": "diary.question",
+    "pk": 6,
+    "fields": {
+      "patient": 12,
+      "doctor": 3,
+      "phone": "+380000000000",
+      "question": "Де знайти висновок після прийому?",
+      "answer": "",
+      "status": "new",
+      "created_at": "2026-10-07T18:20:17.185Z",
+      "answered_at": null
+    }
+  },
+  {
+    "model": "diary.question",
+    "pk": 7,
+    "fields": {
+      "patient": 13,
+      "doctor": 3,
+      "phone": "+380000000000",
+      "question": "Чи можна додати вимірювання за вчора?",
+      "answer": "",
+      "status": "new",
+      "created_at": "2026-10-10T13:02:37.078Z",
+      "answered_at": null
+    }
+  },
+  {
+    "model": "diary.question",
+    "pk": 8,
+    "fields": {
+      "patient": 12,
+      "doctor": 3,
+      "phone": "+380000000000",
+      "question": "Де переглянути записи за останній місяць?",
+      "answer": "",
+      "status": "new",
+      "created_at": "2026-10-21T20:27:54.147Z",
+      "answered_at": null
+    }
+  },
+  {
+    "model": "diary.question",
+    "pk": 9,
+    "fields": {
+      "patient": 5,
+      "doctor": 3,
+      "phone": "+380000000000",
+      "question": "Чи видно в кабінеті час наступного прийому?",
+      "answer": "",
+      "status": "new",
+      "created_at": "2026-10-31T20:15:52.510Z",
+      "answered_at": null
+    }
+  },
+  {
+    "model": "diary.question",
+    "pk": 10,
+    "fields": {
+      "patient": 5,
+      "doctor": 3,
+      "phone": "+380000000000",
+      "question": "Де знайти висновок після прийому?",
+      "answer": "Висновок доступний у розділі «Мої висновки».",
+      "status": "answered",
+      "created_at": "2026-10-31T20:30:00.776Z",
+      "answered_at": "2026-11-02T19:08:10.642Z"
+    }
+  },
+  {
+    "model": "diary.question",
+    "pk": 11,
+    "fields": {
+      "patient": 5,
+      "doctor": 3,
+      "phone": "+380000000000",
+      "question": "Чи можна додати вимірювання за вчора?",
+      "answer": "",
+      "status": "new",
+      "created_at": "2026-10-31T20:37:12.069Z",
+      "answered_at": null
+    }
+  },
+  {
+    "model": "diary.question",
+    "pk": 12,
+    "fields": {
+      "patient": 5,
+      "doctor": 2,
+      "phone": "+380000000000",
+      "question": "Де переглянути записи за останній місяць?",
+      "answer": "",
+      "status": "new",
+      "created_at": "2026-11-06T11:28:50.549Z",
+      "answered_at": null
+    }
+  },
+  {
+    "model": "diary.question",
+    "pk": 13,
+    "fields": {
+      "patient": 5,
+      "doctor": 2,
+      "phone": "+380000000000",
+      "question": "Чи видно в кабінеті час наступного прийому?",
+      "answer": "",
+      "status": "new",
+      "created_at": "2026-11-07T05:51:05.389Z",
+      "answered_at": null
+    }
+  },
+  {
+    "model": "diary.question",
+    "pk": 14,
+    "fields": {
+      "patient": 5,
+      "doctor": 2,
+      "phone": "+380000000000",
+      "question": "Де знайти висновок після прийому?",
+      "answer": "",
+      "status": "new",
+      "created_at": "2026-11-07T05:55:54.912Z",
+      "answered_at": null
+    }
+  },
+  {
+    "model": "diary.question",
+    "pk": 15,
+    "fields": {
+      "patient": 5,
+      "doctor": 2,
+      "phone": "+380000000000",
+      "question": "Чи можна додати вимірювання за вчора?",
+      "answer": "",
+      "status": "new",
+      "created_at": "2026-11-07T08:15:16.501Z",
+      "answered_at": null
+    }
+  },
+  {
+    "model": "diary.question",
+    "pk": 16,
+    "fields": {
+      "patient": 5,
+      "doctor": 2,
+      "phone": "+380000000000",
+      "question": "Де переглянути записи за останній місяць?",
+      "answer": "",
+      "status": "new",
+      "created_at": "2026-11-07T08:30:39.892Z",
+      "answered_at": null
+    }
+  },
+  {
+    "model": "diary.question",
+    "pk": 17,
+    "fields": {
+      "patient": 5,
+      "doctor": 2,
+      "phone": "+380000000000",
+      "question": "Чи видно в кабінеті час наступного прийому?",
+      "answer": "Так, дата й час вказані в розділі «Мої записи до лікаря».",
+      "status": "answered",
+      "created_at": "2026-11-07T08:37:56.862Z",
+      "answered_at": "2026-11-07T13:42:02.379Z"
+    }
+  },
+  {
+    "model": "diary.question",
+    "pk": 18,
+    "fields": {
+      "patient": 5,
+      "doctor": 2,
+      "phone": "+380000000000",
+      "question": "Де знайти висновок після прийому?",
+      "answer": "Висновок доступний у розділі «Мої висновки».",
+      "status": "answered",
+      "created_at": "2026-11-07T08:41:04.791Z",
+      "answered_at": "2026-11-07T13:22:48.555Z"
+    }
+  },
+  {
+    "model": "diary.question",
+    "pk": 19,
+    "fields": {
+      "patient": 5,
+      "doctor": 2,
+      "phone": "+380000000000",
+      "question": "Чи можна додати вимірювання за вчора?",
+      "answer": "",
+      "status": "new",
+      "created_at": "2026-11-07T08:58:13.331Z",
+      "answered_at": null
+    }
+  },
+  {
+    "model": "diary.medicalconclusion",
+    "pk": 1,
+    "fields": {
+      "appointment": 19,
+      "doctor": 3,
+      "patient": 5,
+      "icd10": 1,
+      "complaints": "Плановий огляд, активних скарг немає.",
+      "objective_data": "Під час демонстраційного огляду переглянуто записи щоденника та уточнено скарги.",
+      "laboratory_results": "",
+      "instrumental_results": "",
+      "diagnosis": "Навчальний приклад консультативного висновку",
+      "prescriptions": "Призначення в межах демонстраційного сценарію не внесено.",
+      "recommendations": "До наступного запланованого прийому занотовувати спостереження у щоденнику.",
+      "created_at": "2026-11-02T19:27:45.689Z"
+    }
+  },
+  {
+    "model": "diary.medicalconclusion",
+    "pk": 2,
+    "fields": {
+      "appointment": 1,
+      "doctor": 2,
+      "patient": 5,
+      "icd10": 5049,
+      "complaints": "Періодичний дискомфорт після навантаження.",
+      "objective_data": "Під час демонстраційного огляду переглянуто записи щоденника та уточнено скарги.",
+      "laboratory_results": "",
+      "instrumental_results": "",
+      "diagnosis": "Навчальний приклад консультативного висновку",
+      "prescriptions": "Призначення в межах демонстраційного сценарію не внесено.",
+      "recommendations": "До наступного запланованого прийому занотовувати спостереження у щоденнику.",
+      "created_at": "2026-11-07T14:20:24.062Z"
+    }
+  },
+  {
+    "model": "diary.medicalconclusion",
+    "pk": 3,
+    "fields": {
+      "appointment": 3,
+      "doctor": 2,
+      "patient": 5,
+      "icd10": 7154,
+      "complaints": "Періодична втома.",
+      "objective_data": "Під час демонстраційного огляду переглянуто записи щоденника та уточнено скарги.",
+      "laboratory_results": "",
+      "instrumental_results": "",
+      "diagnosis": "Навчальний приклад консультативного висновку",
+      "prescriptions": "Призначення в межах демонстраційного сценарію не внесено.",
+      "recommendations": "До наступного запланованого прийому занотовувати спостереження у щоденнику.",
+      "created_at": "2026-11-09T13:16:05.780Z"
+    }
+  },
+  {
+    "model": "diary.questionmessage",
+    "pk": 1,
+    "fields": {
+      "question": 3,
+      "author": 2,
+      "text": "Так, у щоденнику виберіть потрібну дату під час створення запису.",
+      "created_at": "2026-10-03T13:26:52.699Z"
+    }
+  },
+  {
+    "model": "diary.questionmessage",
+    "pk": 2,
+    "fields": {
+      "question": 4,
+      "author": 1,
+      "text": "Відкрийте «Моя аналітика» та виберіть потрібний період.",
+      "created_at": "2026-10-03T13:26:52.724Z"
+    }
+  },
+  {
+    "model": "diary.questionmessage",
+    "pk": 3,
+    "fields": {
+      "question": 10,
+      "author": 3,
+      "text": "Висновок доступний у розділі «Мої висновки».",
+      "created_at": "2026-11-02T19:08:10.626Z"
+    }
+  },
+  {
+    "model": "diary.questionmessage",
+    "pk": 4,
+    "fields": {
+      "question": 9,
+      "author": 3,
+      "text": "Так, дата й час вказані в розділі «Мої записи до лікаря».",
+      "created_at": "2026-11-02T19:08:29.436Z"
+    }
+  },
+  {
+    "model": "diary.questionmessage",
+    "pk": 5,
+    "fields": {
+      "question": 18,
+      "author": 2,
+      "text": "Висновок доступний у розділі «Мої висновки».",
+      "created_at": "2026-11-07T12:57:49.761Z"
+    }
+  },
+  {
+    "model": "diary.questionmessage",
+    "pk": 6,
+    "fields": {
+      "question": 18,
+      "author": 5,
+      "text": "Де знайти висновок після прийому?",
+      "created_at": "2026-11-07T12:58:11.344Z"
+    }
+  },
+  {
+    "model": "diary.questionmessage",
+    "pk": 7,
+    "fields": {
+      "question": 17,
+      "author": 2,
+      "text": "Так, дата й час вказані в розділі «Мої записи до лікаря».",
+      "created_at": "2026-11-07T12:59:30.352Z"
+    }
+  },
+  {
+    "model": "diary.questionmessage",
+    "pk": 8,
+    "fields": {
+      "question": 17,
+      "author": 5,
+      "text": "Чи видно в кабінеті час наступного прийому?",
+      "created_at": "2026-11-07T12:59:54.027Z"
+    }
+  },
+  {
+    "model": "diary.questionmessage",
+    "pk": 9,
+    "fields": {
+      "question": 18,
+      "author": 2,
+      "text": "Якщо залишилися запитання щодо кабінету, напишіть у цьому зверненні.",
+      "created_at": "2026-11-07T13:00:44.016Z"
+    }
+  },
+  {
+    "model": "diary.questionmessage",
+    "pk": 10,
+    "fields": {
+      "question": 18,
+      "author": 5,
+      "text": "Дякую. Перевірю це в кабінеті.",
+      "created_at": "2026-11-07T13:15:15.618Z"
+    }
+  },
+  {
+    "model": "diary.questionmessage",
+    "pk": 11,
+    "fields": {
+      "question": 18,
+      "author": 2,
+      "text": "Якщо залишилися запитання щодо кабінету, напишіть у цьому зверненні.",
+      "created_at": "2026-11-07T13:16:08.331Z"
+    }
+  },
+  {
+    "model": "diary.questionmessage",
+    "pk": 12,
+    "fields": {
+      "question": 17,
+      "author": 2,
+      "text": "Якщо залишилися запитання щодо кабінету, напишіть у цьому зверненні.",
+      "created_at": "2026-11-07T13:21:06.554Z"
+    }
+  },
+  {
+    "model": "diary.questionmessage",
+    "pk": 13,
+    "fields": {
+      "question": 18,
+      "author": 5,
+      "text": "Дякую. Перевірю це в кабінеті.",
+      "created_at": "2026-11-07T13:22:10.497Z"
+    }
+  },
+  {
+    "model": "diary.questionmessage",
+    "pk": 14,
+    "fields": {
+      "question": 18,
+      "author": 2,
+      "text": "Якщо залишилися запитання щодо кабінету, напишіть у цьому зверненні.",
+      "created_at": "2026-11-07T13:22:48.553Z"
+    }
+  },
+  {
+    "model": "diary.questionmessage",
+    "pk": 15,
+    "fields": {
+      "question": 9,
+      "author": 5,
+      "text": "Чи видно в кабінеті час наступного прийому?",
+      "created_at": "2026-11-07T13:26:46.925Z"
+    }
+  },
+  {
+    "model": "diary.questionmessage",
+    "pk": 16,
+    "fields": {
+      "question": 9,
+      "author": 5,
+      "text": "Дякую. Перевірю це в кабінеті.",
+      "created_at": "2026-11-07T13:26:53.257Z"
+    }
+  },
+  {
+    "model": "diary.questionmessage",
+    "pk": 17,
+    "fields": {
+      "question": 15,
+      "author": 5,
+      "text": "Чи можна додати вимірювання за вчора?",
+      "created_at": "2026-11-07T13:30:05.394Z"
+    }
+  },
+  {
+    "model": "diary.questionmessage",
+    "pk": 18,
+    "fields": {
+      "question": 15,
+      "author": 5,
+      "text": "Дякую. Перевірю це в кабінеті.",
+      "created_at": "2026-11-07T13:30:10.555Z"
+    }
+  },
+  {
+    "model": "diary.questionmessage",
+    "pk": 19,
+    "fields": {
+      "question": 15,
+      "author": 2,
+      "text": "Так, у щоденнику виберіть потрібну дату під час створення запису.",
+      "created_at": "2026-11-07T13:30:29.365Z"
+    }
+  },
+  {
+    "model": "diary.questionmessage",
+    "pk": 20,
+    "fields": {
+      "question": 15,
+      "author": 2,
+      "text": "Якщо залишилися запитання щодо кабінету, напишіть у цьому зверненні.",
+      "created_at": "2026-11-07T13:30:38.004Z"
+    }
+  },
+  {
+    "model": "diary.questionmessage",
+    "pk": 21,
+    "fields": {
+      "question": 15,
+      "author": 5,
+      "text": "Дякую. Перевірю це в кабінеті.",
+      "created_at": "2026-11-07T13:31:05.112Z"
+    }
+  },
+  {
+    "model": "diary.questionmessage",
+    "pk": 22,
+    "fields": {
+      "question": 17,
+      "author": 2,
+      "text": "Якщо залишилися запитання щодо кабінету, напишіть у цьому зверненні.",
+      "created_at": "2026-11-07T13:42:02.376Z"
+    }
+  },
+  {
+    "model": "diary.questionmessage",
+    "pk": 23,
+    "fields": {
+      "question": 1,
+      "author": 2,
+      "text": "Так, дата й час вказані в розділі «Мої записи до лікаря».",
+      "created_at": "2026-11-07T13:45:41.996Z"
+    }
+  },
+  {
+    "model": "diary.questionmessage",
+    "pk": 24,
+    "fields": {
+      "question": 1,
+      "author": 2,
+      "text": "Якщо залишилися запитання щодо кабінету, напишіть у цьому зверненні.",
+      "created_at": "2026-11-07T13:48:15.753Z"
+    }
+  },
+  {
+    "model": "diary.questionmessage",
+    "pk": 25,
+    "fields": {
+      "question": 1,
+      "author": 2,
+      "text": "Якщо залишилися запитання щодо кабінету, напишіть у цьому зверненні.",
+      "created_at": "2026-11-07T13:52:43.330Z"
+    }
+  },
+  {
+    "model": "diary.questionmessage",
+    "pk": 26,
+    "fields": {
+      "question": 1,
+      "author": 2,
+      "text": "Якщо залишилися запитання щодо кабінету, напишіть у цьому зверненні.",
+      "created_at": "2026-11-07T13:52:52.879Z"
+    }
+  },
+  {
+    "model": "diary.questionmessage",
+    "pk": 27,
+    "fields": {
+      "question": 1,
+      "author": 2,
+      "text": "Якщо залишилися запитання щодо кабінету, напишіть у цьому зверненні.",
+      "created_at": "2026-11-07T14:01:53.230Z"
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 810001,
+    "fields": {
+      "password": "!demo-fixture-unusable",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "demo_shb_doctor",
+      "first_name": "Марта",
+      "last_name": "Деменко",
+      "email": "demo_shb_doctor@example.com",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-12-19T10:00:00+00:00",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "diary.userprofile",
+    "pk": 810001,
+    "fields": {
+      "user": 810001,
+      "username": "Деменко Марта",
+      "middle_name": "",
+      "role": "doctor",
+      "phone": "",
+      "gender": "",
+      "date_of_birth": null,
+      "doctor": null
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 810002,
+    "fields": {
+      "password": "!demo-fixture-unusable",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "demo_shb_patient",
+      "first_name": "Олег",
+      "last_name": "Зразковий",
+      "email": "demo_shb_patient@example.com",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-12-19T10:00:00+00:00",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "diary.userprofile",
+    "pk": 810002,
+    "fields": {
+      "user": 810002,
+      "username": "Зразковий Олег",
+      "middle_name": "",
+      "role": "patient",
+      "phone": "",
+      "gender": "",
+      "date_of_birth": null,
+      "doctor": 810001
+    }
+  },
+  {
+    "model": "diary.doctorprofile",
+    "pk": 810001,
+    "fields": {
+      "user": 810001,
+      "specialty": "Сімейний лікар",
+      "description": "Демонстраційний профіль для показу запису до лікаря.",
+      "year_of_experience": 7,
+      "phone": ""
+    }
+  },
+  {
+    "model": "diary.healthrecord",
+    "pk": 810010,
+    "fields": {
+      "user": 5,
+      "date": "2026-12-01T10:00:00+00:00",
+      "updated_at": "2026-12-01T10:00:00+00:00",
+      "well_being": "Добре",
+      "temperature": "36.5",
+      "heart_rate": 79,
+      "spo2": 98,
+      "pressure_systolic": 123,
+      "pressure_diastolic": 79,
+      "blood_sugar": null,
+      "weight": "72.4",
+      "sleep_hours": 7,
+      "steps": 5600,
+      "water_intake": 1700,
+      "calories": 2000,
+      "mood": "good",
+      "pain_level": 0,
+      "energy_level": 7,
+      "complaints": "Скарг немає.",
+      "comment": "Демонстраційне вимірювання для графіка динаміки.",
+      "is_active": true
+    }
+  },
+  {
+    "model": "diary.healthrecord",
+    "pk": 810011,
+    "fields": {
+      "user": 5,
+      "date": "2026-12-05T10:00:00+00:00",
+      "updated_at": "2026-12-05T10:00:00+00:00",
+      "well_being": "Добре",
+      "temperature": "36.6",
+      "heart_rate": 76,
+      "spo2": 98,
+      "pressure_systolic": 121,
+      "pressure_diastolic": 78,
+      "blood_sugar": null,
+      "weight": "72.3",
+      "sleep_hours": 7,
+      "steps": 5900,
+      "water_intake": 1750,
+      "calories": 2000,
+      "mood": "good",
+      "pain_level": 0,
+      "energy_level": 7,
+      "complaints": "Скарг немає.",
+      "comment": "Демонстраційне вимірювання для графіка динаміки.",
+      "is_active": true
+    }
+  },
+  {
+    "model": "diary.healthrecord",
+    "pk": 810012,
+    "fields": {
+      "user": 5,
+      "date": "2026-12-09T10:00:00+00:00",
+      "updated_at": "2026-12-09T10:00:00+00:00",
+      "well_being": "Задовільно",
+      "temperature": "36.7",
+      "heart_rate": 80,
+      "spo2": 97,
+      "pressure_systolic": 126,
+      "pressure_diastolic": 81,
+      "blood_sugar": null,
+      "weight": "72.3",
+      "sleep_hours": 7,
+      "steps": 6200,
+      "water_intake": 1800,
+      "calories": 2000,
+      "mood": "good",
+      "pain_level": 1,
+      "energy_level": 7,
+      "complaints": "Легка втома.",
+      "comment": "Демонстраційне вимірювання для графіка динаміки.",
+      "is_active": true
+    }
+  },
+  {
+    "model": "diary.healthrecord",
+    "pk": 810013,
+    "fields": {
+      "user": 5,
+      "date": "2026-12-12T10:00:00+00:00",
+      "updated_at": "2026-12-12T10:00:00+00:00",
+      "well_being": "Добре",
+      "temperature": "36.5",
+      "heart_rate": 75,
+      "spo2": 99,
+      "pressure_systolic": 120,
+      "pressure_diastolic": 77,
+      "blood_sugar": null,
+      "weight": "72.2",
+      "sleep_hours": 7,
+      "steps": 6500,
+      "water_intake": 1850,
+      "calories": 2000,
+      "mood": "good",
+      "pain_level": 0,
+      "energy_level": 7,
+      "complaints": "Скарг немає.",
+      "comment": "Демонстраційне вимірювання для графіка динаміки.",
+      "is_active": true
+    }
+  },
+  {
+    "model": "diary.healthrecord",
+    "pk": 810014,
+    "fields": {
+      "user": 5,
+      "date": "2026-12-15T10:00:00+00:00",
+      "updated_at": "2026-12-15T10:00:00+00:00",
+      "well_being": "Добре",
+      "temperature": "36.6",
+      "heart_rate": 73,
+      "spo2": 98,
+      "pressure_systolic": 118,
+      "pressure_diastolic": 76,
+      "blood_sugar": null,
+      "weight": "72.1",
+      "sleep_hours": 7,
+      "steps": 6800,
+      "water_intake": 1900,
+      "calories": 2000,
+      "mood": "good",
+      "pain_level": 0,
+      "energy_level": 7,
+      "complaints": "Скарг немає.",
+      "comment": "Демонстраційне вимірювання для графіка динаміки.",
+      "is_active": true
+    }
+  },
+  {
+    "model": "diary.healthrecord",
+    "pk": 810015,
+    "fields": {
+      "user": 5,
+      "date": "2026-12-18T10:00:00+00:00",
+      "updated_at": "2026-12-18T10:00:00+00:00",
+      "well_being": "Добре",
+      "temperature": "36.7",
+      "heart_rate": 74,
+      "spo2": 99,
+      "pressure_systolic": 119,
+      "pressure_diastolic": 77,
+      "blood_sugar": null,
+      "weight": "72.0",
+      "sleep_hours": 7,
+      "steps": 7100,
+      "water_intake": 1950,
+      "calories": 2000,
+      "mood": "good",
+      "pain_level": 0,
+      "energy_level": 7,
+      "complaints": "Скарг немає.",
+      "comment": "Демонстраційне вимірювання для графіка динаміки.",
+      "is_active": true
+    }
+  },
+  {
+    "model": "diary.healthrecord",
+    "pk": 810020,
+    "fields": {
+      "user": 810002,
+      "date": "2026-12-01T10:00:00+00:00",
+      "updated_at": "2026-12-01T10:00:00+00:00",
+      "well_being": "Добре",
+      "temperature": "36.5",
+      "heart_rate": 79,
+      "spo2": 98,
+      "pressure_systolic": 123,
+      "pressure_diastolic": 79,
+      "blood_sugar": null,
+      "weight": "72.4",
+      "sleep_hours": 7,
+      "steps": 5600,
+      "water_intake": 1700,
+      "calories": 2000,
+      "mood": "good",
+      "pain_level": 0,
+      "energy_level": 7,
+      "complaints": "Скарг немає.",
+      "comment": "Демонстраційне вимірювання для графіка динаміки.",
+      "is_active": true
+    }
+  },
+  {
+    "model": "diary.healthrecord",
+    "pk": 810021,
+    "fields": {
+      "user": 810002,
+      "date": "2026-12-05T10:00:00+00:00",
+      "updated_at": "2026-12-05T10:00:00+00:00",
+      "well_being": "Добре",
+      "temperature": "36.6",
+      "heart_rate": 76,
+      "spo2": 98,
+      "pressure_systolic": 121,
+      "pressure_diastolic": 78,
+      "blood_sugar": null,
+      "weight": "72.3",
+      "sleep_hours": 7,
+      "steps": 5900,
+      "water_intake": 1750,
+      "calories": 2000,
+      "mood": "good",
+      "pain_level": 0,
+      "energy_level": 7,
+      "complaints": "Скарг немає.",
+      "comment": "Демонстраційне вимірювання для графіка динаміки.",
+      "is_active": true
+    }
+  },
+  {
+    "model": "diary.healthrecord",
+    "pk": 810022,
+    "fields": {
+      "user": 810002,
+      "date": "2026-12-09T10:00:00+00:00",
+      "updated_at": "2026-12-09T10:00:00+00:00",
+      "well_being": "Задовільно",
+      "temperature": "36.7",
+      "heart_rate": 80,
+      "spo2": 97,
+      "pressure_systolic": 126,
+      "pressure_diastolic": 81,
+      "blood_sugar": null,
+      "weight": "72.3",
+      "sleep_hours": 7,
+      "steps": 6200,
+      "water_intake": 1800,
+      "calories": 2000,
+      "mood": "good",
+      "pain_level": 1,
+      "energy_level": 7,
+      "complaints": "Легка втома.",
+      "comment": "Демонстраційне вимірювання для графіка динаміки.",
+      "is_active": true
+    }
+  },
+  {
+    "model": "diary.healthrecord",
+    "pk": 810023,
+    "fields": {
+      "user": 810002,
+      "date": "2026-12-12T10:00:00+00:00",
+      "updated_at": "2026-12-12T10:00:00+00:00",
+      "well_being": "Добре",
+      "temperature": "36.5",
+      "heart_rate": 75,
+      "spo2": 99,
+      "pressure_systolic": 120,
+      "pressure_diastolic": 77,
+      "blood_sugar": null,
+      "weight": "72.2",
+      "sleep_hours": 7,
+      "steps": 6500,
+      "water_intake": 1850,
+      "calories": 2000,
+      "mood": "good",
+      "pain_level": 0,
+      "energy_level": 7,
+      "complaints": "Скарг немає.",
+      "comment": "Демонстраційне вимірювання для графіка динаміки.",
+      "is_active": true
+    }
+  },
+  {
+    "model": "diary.healthrecord",
+    "pk": 810024,
+    "fields": {
+      "user": 810002,
+      "date": "2026-12-15T10:00:00+00:00",
+      "updated_at": "2026-12-15T10:00:00+00:00",
+      "well_being": "Добре",
+      "temperature": "36.6",
+      "heart_rate": 73,
+      "spo2": 98,
+      "pressure_systolic": 118,
+      "pressure_diastolic": 76,
+      "blood_sugar": null,
+      "weight": "72.1",
+      "sleep_hours": 7,
+      "steps": 6800,
+      "water_intake": 1900,
+      "calories": 2000,
+      "mood": "good",
+      "pain_level": 0,
+      "energy_level": 7,
+      "complaints": "Скарг немає.",
+      "comment": "Демонстраційне вимірювання для графіка динаміки.",
+      "is_active": true
+    }
+  },
+  {
+    "model": "diary.healthrecord",
+    "pk": 810025,
+    "fields": {
+      "user": 810002,
+      "date": "2026-12-18T10:00:00+00:00",
+      "updated_at": "2026-12-18T10:00:00+00:00",
+      "well_being": "Добре",
+      "temperature": "36.7",
+      "heart_rate": 74,
+      "spo2": 99,
+      "pressure_systolic": 119,
+      "pressure_diastolic": 77,
+      "blood_sugar": null,
+      "weight": "72.0",
+      "sleep_hours": 7,
+      "steps": 7100,
+      "water_intake": 1950,
+      "calories": 2000,
+      "mood": "good",
+      "pain_level": 0,
+      "energy_level": 7,
+      "complaints": "Скарг немає.",
+      "comment": "Демонстраційне вимірювання для графіка динаміки.",
+      "is_active": true
+    }
+  },
+  {
+    "model": "diary.question",
+    "pk": 810001,
+    "fields": {
+      "patient": 810002,
+      "doctor": 810001,
+      "phone": "+380000000000",
+      "question": "Де переглянути записи за останній місяць?",
+      "answer": "Відкрийте «Моя аналітика» та виберіть потрібний період.",
+      "status": "answered",
+      "created_at": "2026-12-19T10:00:00+00:00",
+      "answered_at": "2026-12-19T10:10:00+00:00"
+    }
+  },
+  {
+    "model": "diary.questionmessage",
+    "pk": 810001,
+    "fields": {
+      "question": 810001,
+      "author": 810002,
+      "text": "Де переглянути записи за останній місяць?",
+      "created_at": "2026-12-19T10:00:00+00:00"
+    }
+  },
+  {
+    "model": "diary.questionmessage",
+    "pk": 810002,
+    "fields": {
+      "question": 810001,
+      "author": 810001,
+      "text": "Відкрийте «Моя аналітика» та виберіть потрібний період.",
+      "created_at": "2026-12-19T10:10:00+00:00"
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 810100,
+    "fields": {
+      "password": "!demo-fixture-unusable",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "demo_shb_allergy",
+      "first_name": "Олена",
+      "last_name": "Бурштин",
+      "email": "demo_shb_allergy@example.com",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-12-19T10:00:00+00:00",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "diary.userprofile",
+    "pk": 810100,
+    "fields": {
+      "user": 810100,
+      "username": "Бурштин Олена",
+      "middle_name": "",
+      "role": "doctor",
+      "phone": "",
+      "gender": "",
+      "date_of_birth": null,
+      "doctor": null
+    }
+  },
+  {
+    "model": "diary.doctorprofile",
+    "pk": 810100,
+    "fields": {
+      "user": 810100,
+      "specialty": "Алерголог",
+      "description": "Консультації щодо алергічних реакцій і сезонних симптомів.",
+      "year_of_experience": 6,
+      "phone": ""
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 810101,
+    "fields": {
+      "password": "!demo-fixture-unusable",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "demo_shb_gastro",
+      "first_name": "Андрій",
+      "last_name": "Верес",
+      "email": "demo_shb_gastro@example.com",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-12-19T10:00:00+00:00",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "diary.userprofile",
+    "pk": 810101,
+    "fields": {
+      "user": 810101,
+      "username": "Верес Андрій",
+      "middle_name": "",
+      "role": "doctor",
+      "phone": "",
+      "gender": "",
+      "date_of_birth": null,
+      "doctor": null
+    }
+  },
+  {
+    "model": "diary.doctorprofile",
+    "pk": 810101,
+    "fields": {
+      "user": 810101,
+      "specialty": "Гастроентеролог",
+      "description": "Консультації щодо травлення та обговорення результатів обстежень.",
+      "year_of_experience": 7,
+      "phone": ""
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 810102,
+    "fields": {
+      "password": "!demo-fixture-unusable",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "demo_shb_gynecology",
+      "first_name": "Ірина",
+      "last_name": "Ясна",
+      "email": "demo_shb_gynecology@example.com",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-12-19T10:00:00+00:00",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "diary.userprofile",
+    "pk": 810102,
+    "fields": {
+      "user": 810102,
+      "username": "Ясна Ірина",
+      "middle_name": "",
+      "role": "doctor",
+      "phone": "",
+      "gender": "",
+      "date_of_birth": null,
+      "doctor": null
+    }
+  },
+  {
+    "model": "diary.doctorprofile",
+    "pk": 810102,
+    "fields": {
+      "user": 810102,
+      "specialty": "Гінеколог",
+      "description": "Планові консультації з питань жіночого здоров’я.",
+      "year_of_experience": 8,
+      "phone": ""
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 810103,
+    "fields": {
+      "password": "!demo-fixture-unusable",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "demo_shb_dermatology",
+      "first_name": "Назар",
+      "last_name": "Липень",
+      "email": "demo_shb_dermatology@example.com",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-12-19T10:00:00+00:00",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "diary.userprofile",
+    "pk": 810103,
+    "fields": {
+      "user": 810103,
+      "username": "Липень Назар",
+      "middle_name": "",
+      "role": "doctor",
+      "phone": "",
+      "gender": "",
+      "date_of_birth": null,
+      "doctor": null
+    }
+  },
+  {
+    "model": "diary.doctorprofile",
+    "pk": 810103,
+    "fields": {
+      "user": 810103,
+      "specialty": "Дерматолог",
+      "description": "Консультації щодо стану шкіри, волосся та нігтів.",
+      "year_of_experience": 9,
+      "phone": ""
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 810104,
+    "fields": {
+      "password": "!demo-fixture-unusable",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "demo_shb_endocrine",
+      "first_name": "Софія",
+      "last_name": "Росинка",
+      "email": "demo_shb_endocrine@example.com",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-12-19T10:00:00+00:00",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "diary.userprofile",
+    "pk": 810104,
+    "fields": {
+      "user": 810104,
+      "username": "Росинка Софія",
+      "middle_name": "",
+      "role": "doctor",
+      "phone": "",
+      "gender": "",
+      "date_of_birth": null,
+      "doctor": null
+    }
+  },
+  {
+    "model": "diary.doctorprofile",
+    "pk": 810104,
+    "fields": {
+      "user": 810104,
+      "specialty": "Ендокринолог",
+      "description": "Консультації щодо обміну речовин і роботи щитоподібної залози.",
+      "year_of_experience": 10,
+      "phone": ""
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 810105,
+    "fields": {
+      "password": "!demo-fixture-unusable",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "demo_shb_cardiology",
+      "first_name": "Денис",
+      "last_name": "Горицвіт",
+      "email": "demo_shb_cardiology@example.com",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-12-19T10:00:00+00:00",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "diary.userprofile",
+    "pk": 810105,
+    "fields": {
+      "user": 810105,
+      "username": "Горицвіт Денис",
+      "middle_name": "",
+      "role": "doctor",
+      "phone": "",
+      "gender": "",
+      "date_of_birth": null,
+      "doctor": null
+    }
+  },
+  {
+    "model": "diary.doctorprofile",
+    "pk": 810105,
+    "fields": {
+      "user": 810105,
+      "specialty": "Кардіолог",
+      "description": "Консультації щодо серцево-судинного здоров’я та перегляд щоденника тиску.",
+      "year_of_experience": 11,
+      "phone": ""
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 810106,
+    "fields": {
+      "password": "!demo-fixture-unusable",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "demo_shb_neurology",
+      "first_name": "Віра",
+      "last_name": "Світла",
+      "email": "demo_shb_neurology@example.com",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-12-19T10:00:00+00:00",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "diary.userprofile",
+    "pk": 810106,
+    "fields": {
+      "user": 810106,
+      "username": "Світла Віра",
+      "middle_name": "",
+      "role": "doctor",
+      "phone": "",
+      "gender": "",
+      "date_of_birth": null,
+      "doctor": null
+    }
+  },
+  {
+    "model": "diary.doctorprofile",
+    "pk": 810106,
+    "fields": {
+      "user": 810106,
+      "specialty": "Невролог",
+      "description": "Консультації щодо головного болю, запаморочення та інших неврологічних скарг.",
+      "year_of_experience": 12,
+      "phone": ""
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 810107,
+    "fields": {
+      "password": "!demo-fixture-unusable",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "demo_shb_ent",
+      "first_name": "Микола",
+      "last_name": "Вільха",
+      "email": "demo_shb_ent@example.com",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-12-19T10:00:00+00:00",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "diary.userprofile",
+    "pk": 810107,
+    "fields": {
+      "user": 810107,
+      "username": "Вільха Микола",
+      "middle_name": "",
+      "role": "doctor",
+      "phone": "",
+      "gender": "",
+      "date_of_birth": null,
+      "doctor": null
+    }
+  },
+  {
+    "model": "diary.doctorprofile",
+    "pk": 810107,
+    "fields": {
+      "user": 810107,
+      "specialty": "Отоларинголог",
+      "description": "Консультації щодо стану вуха, горла й носа.",
+      "year_of_experience": 13,
+      "phone": ""
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 810108,
+    "fields": {
+      "password": "!demo-fixture-unusable",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "demo_shb_ophthalmology",
+      "first_name": "Дарина",
+      "last_name": "Зоряна",
+      "email": "demo_shb_ophthalmology@example.com",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-12-19T10:00:00+00:00",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "diary.userprofile",
+    "pk": 810108,
+    "fields": {
+      "user": 810108,
+      "username": "Зоряна Дарина",
+      "middle_name": "",
+      "role": "doctor",
+      "phone": "",
+      "gender": "",
+      "date_of_birth": null,
+      "doctor": null
+    }
+  },
+  {
+    "model": "diary.doctorprofile",
+    "pk": 810108,
+    "fields": {
+      "user": 810108,
+      "specialty": "Офтальмолог",
+      "description": "Планова перевірка зору й консультації щодо здоров’я очей.",
+      "year_of_experience": 5,
+      "phone": ""
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 810109,
+    "fields": {
+      "password": "!demo-fixture-unusable",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "demo_shb_therapy",
+      "first_name": "Тарас",
+      "last_name": "Обрій",
+      "email": "demo_shb_therapy@example.com",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-12-19T10:00:00+00:00",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "diary.userprofile",
+    "pk": 810109,
+    "fields": {
+      "user": 810109,
+      "username": "Обрій Тарас",
+      "middle_name": "",
+      "role": "doctor",
+      "phone": "",
+      "gender": "",
+      "date_of_birth": null,
+      "doctor": null
+    }
+  },
+  {
+    "model": "diary.doctorprofile",
+    "pk": 810109,
+    "fields": {
+      "user": 810109,
+      "specialty": "Терапевт",
+      "description": "Первинні консультації для дорослих та обговорення результатів вимірювань.",
+      "year_of_experience": 6,
+      "phone": ""
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 810110,
+    "fields": {
+      "password": "!demo-fixture-unusable",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "demo_shb_urology",
+      "first_name": "Павло",
+      "last_name": "Явір",
+      "email": "demo_shb_urology@example.com",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-12-19T10:00:00+00:00",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "diary.userprofile",
+    "pk": 810110,
+    "fields": {
+      "user": 810110,
+      "username": "Явір Павло",
+      "middle_name": "",
+      "role": "doctor",
+      "phone": "",
+      "gender": "",
+      "date_of_birth": null,
+      "doctor": null
+    }
+  },
+  {
+    "model": "diary.doctorprofile",
+    "pk": 810110,
+    "fields": {
+      "user": 810110,
+      "specialty": "Уролог",
+      "description": "Планові консультації з питань урологічного здоров’я.",
+      "year_of_experience": 7,
+      "phone": ""
+    }
+  }
+]
