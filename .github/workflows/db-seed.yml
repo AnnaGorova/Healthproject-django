@@ -4,7 +4,7 @@ name: DB seed (staging)
 # Фікстура Django лежить у db/seeds/*.json у гілці staging.
 #   commit=false: loaddata виконується в транзакції і відкочується (перевірка).
 #   commit=true:  спершу pg_dump у /opt/shb/backups, потім loaddata.
-# Потрібні: secret DB_SEED_PASSWORD (лише літери/цифри, напр. openssl rand -hex 24)
+# Потрібні: secret DB_SEED_PASSWORD із паролем PostgreSQL для dev_seed.
 #           variable DB_HOST (адреса RDS)
 
 on:
@@ -95,10 +95,14 @@ jobs:
 
           scp "$FILE" "$DEPLOY_USER@$DEPLOY_HOST:/tmp/fixture.json"
 
+          # Кодуємо пароль для URL і для безпечного читання файла через Bash.
+          ENCODED_DB_PASSWORD=$(python3 -c 'import os; from urllib.parse import quote; print(quote(os.environ["DB_SEED_PASSWORD"], safe=""))')
+          echo "::add-mask::$ENCODED_DB_PASSWORD"
+
           # Рядок підключення з паролем іде через stdin у файл з правами 600,
           # тож у списку процесів і логах його немає
           ssh "$DEPLOY_USER@$DEPLOY_HOST" 'umask 077; cat > /tmp/seed.env' \
-            <<< "DATABASE_URL=postgres://dev_seed:${DB_SEED_PASSWORD}@${DB_HOST}:5432/${DB_NAME}?sslmode=require"
+            <<< "DATABASE_URL=postgres://dev_seed:${ENCODED_DB_PASSWORD}@${DB_HOST}:5432/${DB_NAME}?sslmode=require"
 
           ssh "$DEPLOY_USER@$DEPLOY_HOST" "MODE=$MODE PG_IMAGE=$PG_IMAGE bash -s" <<'EOF'
           set -euo pipefail
