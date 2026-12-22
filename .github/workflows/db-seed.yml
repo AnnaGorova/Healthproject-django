@@ -150,7 +150,7 @@ jobs:
             if [ "$MODE" = "apply" ]; then flags+=(--apply); fi
             case "$SOURCE" in
               dashboard) dc python manage.py seed_demo_dashboard --start 2026-12-22 --end 2027-01-05 "${flags[@]}" ;;
-              scenario) dc python manage.py seed_demo_dashboard --start 2026-12-22 --end 2027-01-05 --scenario /tmp/fixture.json "${flags[@]}" ;;
+              scenario) dc python manage.py seed_demo_dashboard --start 2026-12-22 --end 2026-12-29 --scenario /tmp/fixture.json "${flags[@]}" ;;
               demo) dc python manage.py seed_demo_appointments "${flags[@]}" ;;
             esac
           elif [ "$MODE" = "apply" ]; then
