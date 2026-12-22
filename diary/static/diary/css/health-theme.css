@@ -2730,11 +2730,29 @@ body.health-theme {
     gap: 8px 12px;
     text-align: start;
 }
-.health-theme .patient-card-recent-records { display: grid; gap: 16px; }
+.health-theme .patient-card-recent-records { display: grid; gap: 10px; }
 .health-theme .patient-card-panel > h2 { margin-bottom: 20px; }
-.health-theme .patient-card-record { padding: 16px; border: 1px solid #dfe9e2; border-radius: 10px; }
-.health-theme .patient-card-record > summary { color: #1b303e; font-size: 14px; cursor: pointer; }
-.health-theme .patient-card-record-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 20px 0; }
+.health-theme .patient-card-record { padding: 12px; border: 1px solid #dfe9e2; border-radius: 10px; }
+.health-theme .patient-card-record > summary { color: #1b303e; font-size: 14px; font-weight: 600; cursor: pointer; }
+.health-theme .patient-card-record-values {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+    gap: 8px;
+    margin: 10px 0;
+}
+.health-theme .patient-card-record-values > div {
+    min-width: 0;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #edf3ee;
+}
+.health-theme .patient-card-record-values dt { margin-bottom: 2px; }
+.health-theme .patient-card-record-values dd { font-weight: 600; line-height: 1.35; }
+.health-theme .patient-card-record > a {
+    display: flex;
+    width: fit-content;
+    margin-inline-start: auto;
+}
 .health-theme .patient-card-record > summary:focus-visible { outline: 2px solid #217568; outline-offset: 3px; }
 @media (max-width: 700px) {
     .health-theme .patient-card-page { gap: 14px; }
@@ -2805,7 +2823,10 @@ body.health-theme {
     .health-theme .patient-card-recent-records { gap: 6px; }
     .health-theme .patient-card-record { padding: 6px 8px; }
     .health-theme .patient-card-record > summary { border-radius: 4px; line-height: 1.5; }
-    .health-theme .patient-card-record-values { margin: 8px 0; }
+    .health-theme .patient-card-record-values {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin: 6px 0;
+    }
     .health-theme .patient-card-record > a {
         display: flex;
         width: fit-content;
