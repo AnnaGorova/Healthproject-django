@@ -149,10 +149,11 @@ class Command(BaseCommand):
         patient = visit.patient
         if not patient.user.username.startswith(('demo_dashboard_', 'demo_schedule_patient_')):
             raise CommandError('A demo visit points to an account outside the demo patient list.')
-        if patient.user.username.startswith('demo_dashboard_'):
-            first, last = case['first_name'], case['last_name']
-            User.objects.filter(pk=patient.user_id).update(first_name=first, last_name=last)
-            UserProfile.objects.filter(pk=patient.pk).update(username=f'{last} {first}')
+        first, last, middle = case['first_name'], case['last_name'], case['middle_name']
+        User.objects.filter(pk=patient.user_id).update(first_name=first, last_name=last)
+        UserProfile.objects.filter(pk=patient.pk).update(
+            username=f'{last} {first} {middle}', middle_name=middle, gender=case['gender'],
+        )
         Appointment.objects.filter(pk=visit.pk).update(complaints=case['complaints'])
 
         questions = Question.objects.filter(
