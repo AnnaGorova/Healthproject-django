@@ -11,6 +11,23 @@ from diary.views.slots import get_available_slots
 
 DEMO_NOTE = 'Демонстрація: головна сторінка лікаря.'
 DEMO_QUESTION = 'Навчальне звернення: чи можна переглянути показники за тиждень у кабінеті?'
+QUESTION_TEXTS = (
+    'Добрий день! Де в кабінеті подивитися всі мої вимірювання за останній тиждень?',
+    'Чи бачите ви новий запис щоденника, який я додала сьогодні?',
+    'Підкажіть, будь ласка, чи можна доповнити вчорашній запис у щоденнику?',
+    'Де в кабінеті перевірити дату й час мого наступного прийому?',
+    'Чи потрібно приносити на прийом попередні результати обстежень?',
+    'Я записала тиск двічі за день. Чи можна додати обидва вимірювання?',
+    'Як знайти висновок після попереднього прийому в моєму кабінеті?',
+    'Добрий день! Хочу обговорити на прийомі, як змінювалися мої показники за тиждень.',
+    'Чи можна показати записи щоденника з телефона під час консультації?',
+    'Підкажіть, чи зберігається в кабінеті історія завершених прийомів?',
+    'У щоденнику додала тривалість сну за кілька днів. Чи видно вам ці записи?',
+    'Чи можна перенести прийом через кабінет, якщо зміняться мої плани?',
+    'Де подивитися графік вимірювань тиску за попередній місяць?',
+    'Добрий день! Чи варто підготувати список запитань перед консультацією?',
+    'Підкажіть, будь ласка, чи бачите ви останні записи перед нашим прийомом?',
+)
 
 
 class Command(BaseCommand):
@@ -82,11 +99,14 @@ class Command(BaseCommand):
                 )
                 Appointment.objects.filter(pk=visit.pk).update(created_at=midnight)
 
-            if not Question.objects.filter(
-                patient=olga, doctor=doctor, question=DEMO_QUESTION, **window,
-            ).exists():
+            question_text = QUESTION_TEXTS[day.toordinal() % len(QUESTION_TEXTS)]
+            questions = Question.objects.filter(
+                patient=olga, doctor=doctor, phone='+380000000000', **window,
+            )
+            upgraded = questions.filter(question=DEMO_QUESTION).update(question=question_text)
+            if not upgraded and not questions.filter(question=question_text).exists():
                 question = Question.objects.create(
-                    patient=olga, doctor=doctor, phone='+380000000000', question=DEMO_QUESTION,
+                    patient=olga, doctor=doctor, phone='+380000000000', question=question_text,
                 )
                 Question.objects.filter(pk=question.pk).update(created_at=midnight)
 
