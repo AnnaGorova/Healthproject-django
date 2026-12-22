@@ -47,10 +47,14 @@ class Command(BaseCommand):
         ivanov = ivanovs[0]
         try:
             olga = UserProfile.objects.get(role='patient', username__iexact='Olga Ivanova')
-            code = ICD10Code.objects.get(code='Z09')
-        except (UserProfile.DoesNotExist, UserProfile.MultipleObjectsReturned,
-                ICD10Code.DoesNotExist, ICD10Code.MultipleObjectsReturned) as exc:
+        except (UserProfile.DoesNotExist, UserProfile.MultipleObjectsReturned) as exc:
             raise CommandError(f'Missing or ambiguous demo reference: {exc}') from exc
+        code = ICD10Code.objects.filter(code='Z09').first()
+        if code is None:
+            # The existing staging demo fixture uses this catalog row for a general exam.
+            code = ICD10Code.objects.filter(pk=17092).first()
+        if code is None:
+            raise CommandError('No ICD-10 entry for the demo conclusion is available.')
         patients = []
         created_patients = 0
         for index, (first, last, gender) in enumerate(PATIENT_NAMES, start=1):
@@ -85,7 +89,7 @@ class Command(BaseCommand):
                 appointment=visit, doctor=ivanov, patient=olga, icd10=code,
                 complaints='Навчальний приклад контрольного прийому.',
                 objective_data='Демонстраційний запис для перегляду форми висновку.',
-                diagnosis='Контрольний огляд після завершення лікування (навчальний приклад).',
+                diagnosis=f'{code.name} (навчальний приклад).',
                 prescriptions='У навчальному прикладі призначення відсутні.',
                 recommendations='На наступному прийомі переглянути записи щоденника.',
             )
