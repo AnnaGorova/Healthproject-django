@@ -50,6 +50,7 @@ jobs:
         run: |
           case "$FILE" in
             demo-dashboard|demo-appointments) exit 0 ;;
+            db/seeds/demo-doctor-scenarios.json) test -f "$FILE"; exit $? ;;
             db/seeds/*.json) test -f "$FILE" ;;
             *) echo "Use demo-dashboard, demo-appointments or db/seeds/*.json" >&2; exit 1 ;;
           esac
@@ -98,6 +99,10 @@ jobs:
           case "$FILE" in
             demo-dashboard) SOURCE=dashboard ;;
             demo-appointments) SOURCE=demo ;;
+            db/seeds/demo-doctor-scenarios.json)
+              SOURCE=scenario
+              scp "$FILE" "$DEPLOY_USER@$DEPLOY_HOST:/tmp/fixture.json"
+              ;;
             *)
               SOURCE=fixture
               scp "$FILE" "$DEPLOY_USER@$DEPLOY_HOST:/tmp/fixture.json"
@@ -125,7 +130,7 @@ jobs:
           # Одноразовий контейнер із поточного образу, але з БД під юзером dev_seed
           dc() {
             local mounts=()
-            if [ "$SOURCE" = "fixture" ]; then
+            if [ "$SOURCE" = "fixture" ] || [ "$SOURCE" = "scenario" ]; then
               mounts=(-v /tmp/fixture.json:/tmp/fixture.json:ro)
             fi
             docker compose run --rm --no-deps -T -e DATABASE_URL "${mounts[@]}" web "$@"
@@ -140,14 +145,14 @@ jobs:
             ls -1t backups/pre-seed-*.sql.gz | tail -n +11 | xargs -r rm --
           fi
 
-          if [ "$SOURCE" = "demo" ] || [ "$SOURCE" = "dashboard" ]; then
+          if [ "$SOURCE" != "fixture" ]; then
             flags=()
             if [ "$MODE" = "apply" ]; then flags+=(--apply); fi
-            if [ "$SOURCE" = "dashboard" ]; then
-              dc python manage.py seed_demo_dashboard --start 2026-12-22 --end 2027-01-05 "${flags[@]}"
-            else
-              dc python manage.py seed_demo_appointments "${flags[@]}"
-            fi
+            case "$SOURCE" in
+              dashboard) dc python manage.py seed_demo_dashboard --start 2026-12-22 --end 2027-01-05 "${flags[@]}" ;;
+              scenario) dc python manage.py seed_demo_dashboard --start 2026-12-22 --end 2027-01-05 --scenario /tmp/fixture.json "${flags[@]}" ;;
+              demo) dc python manage.py seed_demo_appointments "${flags[@]}" ;;
+            esac
           elif [ "$MODE" = "apply" ]; then
             dc python manage.py loaddata /tmp/fixture.json
             echo "Fixture loaded and committed"
