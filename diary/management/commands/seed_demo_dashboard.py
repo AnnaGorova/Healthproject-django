@@ -1,11 +1,15 @@
+import json
 from datetime import date, datetime, time, timedelta
+from pathlib import Path
 
 from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
-from diary.models import Appointment, HealthRecord, Question, Schedule, UserProfile
+from diary.models import (
+    Appointment, HealthRecord, ICD10Code, MedicalConclusion, Question, Schedule, UserProfile,
+)
 from diary.views.slots import get_available_slots
 
 
@@ -37,6 +41,7 @@ class Command(BaseCommand):
         parser.add_argument('--start', type=date.fromisoformat, required=True)
         parser.add_argument('--end', type=date.fromisoformat, required=True)
         parser.add_argument('--apply', action='store_true')
+        parser.add_argument('--scenario', type=Path)
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -44,6 +49,12 @@ class Command(BaseCommand):
         days = (end - start).days + 1
         if not 1 <= days <= 15:
             raise CommandError('Choose a date range of 1 to 15 days.')
+        cases = {}
+        if options['scenario']:
+            cases = json.loads(options['scenario'].read_text(encoding='utf-8'))['days']
+            expected = {(start + timedelta(days=i)).isoformat() for i in range(days)}
+            if set(cases) != expected:
+                raise CommandError('The scenario must cover every selected date.')
 
         try:
             doctor = UserProfile.objects.get(
@@ -110,7 +121,7 @@ class Command(BaseCommand):
                 )
                 Question.objects.filter(pk=question.pk).update(created_at=midnight)
 
-            HealthRecord.objects.get_or_create(
+            record, _ = HealthRecord.objects.get_or_create(
                 user=olga, date=midnight, comment=DEMO_NOTE,
                 defaults={
                     'well_being': 'Добре', 'temperature': 36.5 + (index % 4) / 10,
@@ -123,11 +134,62 @@ class Command(BaseCommand):
                     'complaints': 'Скарг немає (демонстраційний запис).',
                 },
             )
+            if cases:
+                visit = appointments.select_related('patient__user').get(
+                    comment=DEMO_NOTE, **window,
+                )
+                self.apply_case(visit, cases[day.isoformat()], record, midnight, window)
 
         if not options['apply']:
             transaction.set_rollback(True)
         mode = 'Applied' if options['apply'] else 'DRY RUN OK'
         self.stdout.write(f'{mode}: dashboard days={days}, new demo accounts={new_accounts}')
+
+    def apply_case(self, visit, case, record, midnight, window):
+        patient = visit.patient
+        if not patient.user.username.startswith(('demo_dashboard_', 'demo_schedule_patient_')):
+            raise CommandError('A demo visit points to an account outside the demo patient list.')
+        if patient.user.username.startswith('demo_dashboard_'):
+            first, last = case['first_name'], case['last_name']
+            User.objects.filter(pk=patient.user_id).update(first_name=first, last_name=last)
+            UserProfile.objects.filter(pk=patient.pk).update(username=f'{last} {first}')
+        Appointment.objects.filter(pk=visit.pk).update(complaints=case['complaints'])
+
+        questions = Question.objects.filter(
+            patient=patient, doctor=visit.doctor, phone='+380000000000', **window,
+        )
+        if not questions.filter(question=case['question']).exists():
+            question = Question.objects.create(
+                patient=patient, doctor=visit.doctor, phone='+380000000000',
+                question=case['question'],
+            )
+            Question.objects.filter(pk=question.pk).update(created_at=midnight)
+
+        fields = (
+            'well_being', 'temperature', 'heart_rate', 'spo2', 'pressure_systolic',
+            'pressure_diastolic', 'blood_sugar', 'weight', 'sleep_hours', 'steps',
+            'water_intake', 'calories', 'mood', 'pain_level', 'energy_level',
+        )
+        defaults = {field: getattr(record, field) for field in fields}
+        defaults.update(case['measurements'], complaints=case['complaints'])
+        HealthRecord.objects.get_or_create(
+            user=patient, date=midnight, comment=DEMO_NOTE, defaults=defaults,
+        )
+
+        if visit.date + timedelta(minutes=30) <= timezone.now() and visit.status == 'scheduled':
+            code = ICD10Code.objects.filter(pk=17092).first()
+            if code is None:
+                raise CommandError('The staging catalog entry for the demo exam is missing.')
+            MedicalConclusion.objects.get_or_create(
+                appointment=visit,
+                defaults={
+                    'doctor': visit.doctor, 'patient': patient, 'icd10': code,
+                    'complaints': case['complaints'], 'diagnosis': f'{code.name} (навчальний приклад).',
+                    'objective_data': case['summary'], 'prescriptions': 'Навчальний приклад без призначень.',
+                    'recommendations': 'Переглянути записи щоденника на наступній консультації.',
+                },
+            )
+            Appointment.objects.filter(pk=visit.pk).update(status='completed')
 
     def ensure_visit_slot(self, doctor, day):
         # The default schedule has no weekend hours. Keep manually configured days intact.
