@@ -8,7 +8,8 @@ from django.db import transaction
 from django.utils import timezone
 
 from diary.models import (
-    Appointment, HealthRecord, ICD10Code, MedicalConclusion, Question, Schedule, UserProfile,
+    Appointment, HealthRecord, ICD10Code, MedicalConclusion, Question, QuestionMessage, Schedule,
+    UserProfile,
 )
 from diary.views.slots import get_available_slots
 
@@ -159,12 +160,26 @@ class Command(BaseCommand):
         questions = Question.objects.filter(
             patient=patient, doctor=visit.doctor, phone='+380000000000', **window,
         )
-        if not questions.filter(question=case['question']).exists():
+        question = questions.filter(question=case['question']).order_by('pk').first()
+        if question is None:
             question = Question.objects.create(
                 patient=patient, doctor=visit.doctor, phone='+380000000000',
                 question=case['question'],
             )
             Question.objects.filter(pk=question.pk).update(created_at=midnight)
+        reply_at = midnight + timedelta(hours=9)
+        if (
+            case.get('answer') and reply_at <= timezone.now()
+            and question.status == 'new' and not question.answer
+            and not question.messages.filter(author=visit.doctor).exists()
+        ):
+            reply = QuestionMessage.objects.create(
+                question=question, author=visit.doctor, text=case['answer'],
+            )
+            QuestionMessage.objects.filter(pk=reply.pk).update(created_at=reply_at)
+            Question.objects.filter(pk=question.pk).update(
+                status='answered', answered_at=reply_at,
+            )
 
         fields = (
             'well_being', 'temperature', 'heart_rate', 'spo2', 'pressure_systolic',
