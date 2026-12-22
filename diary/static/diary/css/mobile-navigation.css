@@ -34,7 +34,7 @@
     }
     .mobile-site-header .mobile-brand { justify-self: start; margin-inline-start: 4px; }
     .health-theme .mobile-site-header + .sidebar .sidebar-header { display: none; }
-    .health-theme .mobile-site-header:has(.mobile-menu-toggle:not([hidden])[aria-expanded="false"]) + .sidebar {
+    .health-theme .mobile-site-header:has(.mobile-menu-toggle[aria-expanded="false"]) + .sidebar {
         display: none;
     }
     .health-theme .mobile-site-header + .sidebar .sidebar-nav ul {
@@ -56,7 +56,7 @@
         overflow-wrap: anywhere;
     }
     .health-theme .mobile-site-header + .sidebar .nav-icon { width: 22px; height: 22px; }
-    .mobile-menu-toggle:not([hidden]) {
+    .mobile-menu-toggle {
         display: grid;
         place-items: center;
         grid-column: 2;

@@ -17,7 +17,6 @@
 
     const toggle = document.querySelector('.mobile-menu-toggle');
     if (toggle) {
-        toggle.hidden = false;
         toggle.addEventListener('click', () => {
             toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'));
         });

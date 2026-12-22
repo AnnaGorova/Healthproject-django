@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="uk" class="health-shell">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %} Щоденник самопочуття {% endblock %}</title>
 
     {% load static %}
+    <link rel="preload" href="{% static 'diary/fonts/inter/Inter-variable.ttf' %}" as="font" type="font/ttf" crossorigin>
     <link rel="stylesheet" href="{% static 'diary/css/style.css' %}">
     <link rel="stylesheet" href="{% static 'diary/css/forms.css' %}">
     <link rel="stylesheet" href="{% static 'diary/css/health-theme.css' %}">
@@ -15,6 +16,16 @@
     {% block extra_css %}
     {% endblock %}
     <link rel="stylesheet" href="{% static 'diary/css/mobile-navigation.css' %}">
+    <noscript>
+        <style>
+            @media (max-width: 768px) {
+                .health-theme .mobile-site-header .mobile-menu-toggle { display: none; }
+                .health-theme .mobile-site-header:has(.mobile-menu-toggle[aria-expanded="false"]) + .sidebar {
+                    display: block;
+                }
+            }
+        </style>
+    </noscript>
 
 </head>
 <body class="health-theme">
@@ -27,7 +38,7 @@
     <div class="app-container">
         <header class="mobile-site-header">
             {% include "diary/includes/mobile_brand.html" %}
-            <button type="button" class="mobile-menu-toggle" aria-label="Меню" aria-controls="site-sidebar" aria-expanded="false" hidden>
+            <button type="button" class="mobile-menu-toggle" aria-label="Меню" aria-controls="site-sidebar" aria-expanded="false">
                 <span aria-hidden="true"></span>
             </button>
         </header>

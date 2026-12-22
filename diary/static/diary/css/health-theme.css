@@ -3698,6 +3698,10 @@ body.health-theme::before {
     line-height: 1.5;
 }
 
+.health-shell {
+    scrollbar-gutter: stable;
+}
+
 .health-theme .app-container {
     display: grid;
     grid-template-columns: 370px minmax(0, 1fr);
