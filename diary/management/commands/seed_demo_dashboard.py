@@ -8,7 +8,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from diary.models import (
-    Appointment, HealthRecord, ICD10Code, MedicalConclusion, Question, QuestionMessage, Schedule,
+    Appointment, DoctorProfile, HealthRecord, ICD10Code, MedicalConclusion, Question, QuestionMessage, Schedule,
     UserProfile,
 )
 from diary.views.slots import get_available_slots
@@ -51,8 +51,10 @@ class Command(BaseCommand):
         if not 1 <= days <= 15:
             raise CommandError('Choose a date range of 1 to 15 days.')
         cases = {}
+        scenario = {}
         if options['scenario']:
-            cases = json.loads(options['scenario'].read_text(encoding='utf-8'))['days']
+            scenario = json.loads(options['scenario'].read_text(encoding='utf-8'))
+            cases = scenario['days']
             expected = {(start + timedelta(days=i)).isoformat() for i in range(days)}
             if set(cases) != expected:
                 raise CommandError('The scenario must cover every selected date.')
@@ -64,6 +66,11 @@ class Command(BaseCommand):
             olga = UserProfile.objects.get(role='patient', username__iexact='Olga Ivanova')
         except (UserProfile.DoesNotExist, UserProfile.MultipleObjectsReturned) as exc:
             raise CommandError('Could not identify the demo doctor and patient.') from exc
+
+        if scenario:
+            self.complete_doctor_cards(doctor, scenario)
+            if scenario.get('remove_demo_activity_after_end'):
+                self.trim_dashboard_examples(doctor, olga, end, scenario['retired_questions'])
 
         appointments = Appointment.objects.filter(doctor=doctor).exclude(status='cancelled')
         spare_patients = iter(UserProfile.objects.filter(
@@ -145,6 +152,53 @@ class Command(BaseCommand):
             transaction.set_rollback(True)
         mode = 'Applied' if options['apply'] else 'DRY RUN OK'
         self.stdout.write(f'{mode}: dashboard days={days}, new demo accounts={new_accounts}')
+
+    def trim_dashboard_examples(self, doctor, olga, end, retired_questions):
+        # This only trims the dates covered by the previous dashboard seed.
+        previous_end = date(2027, 1, 5)
+        demo_profiles = UserProfile.objects.filter(
+            role='patient', user__username__startswith='demo_', user__email__endswith='@example.com',
+        )
+        appointments = Appointment.objects.filter(
+            doctor=doctor, patient__in=demo_profiles, comment=DEMO_NOTE,
+            date__date__gt=end, date__date__lte=previous_end, status='scheduled',
+            conclusion__isnull=True,
+        )
+        patients = list(appointments.values_list('patient_id', flat=True)) + [olga.pk]
+        questions = Question.objects.filter(
+            doctor=doctor, patient_id__in=patients, phone='+380000000000',
+            created_at__date__gt=end, created_at__date__lte=previous_end,
+            question__in=[DEMO_QUESTION, *QUESTION_TEXTS, *retired_questions],
+            status='new', answer='', messages__isnull=True,
+        )
+        records = HealthRecord.objects.filter(
+            user_id__in=patients, comment=DEMO_NOTE, date__date__gt=end, date__date__lte=previous_end,
+        )
+        self.stdout.write(
+            f'Trim after {end}: visits={appointments.count()}, '
+            f'questions={questions.count()}, diary records={records.count()}'
+        )
+        questions.delete()
+        records.delete()
+        appointments.delete()
+
+    def complete_doctor_cards(self, ivanov, scenario):
+        patronymics = scenario.get('doctor_patronymics', {})
+        profiles = UserProfile.objects.filter(
+            role='doctor', user__username__startswith='demo_shb_',
+            user__username__in=patronymics, user__email__endswith='@example.com',
+            middle_name='',
+        ).select_related('user')
+        for profile in profiles:
+            middle = patronymics[profile.user.username]
+            profile.middle_name = middle
+            if not profile.username.endswith(f' {middle}'):
+                profile.username = f'{profile.username.strip()} {middle}'
+            profile.save(update_fields=['username', 'middle_name'])
+
+        description = scenario.get('ivanov_description')
+        if description:
+            DoctorProfile.objects.filter(user=ivanov, description='').update(description=description)
 
     def apply_case(self, visit, case, record, midnight, window):
         patient = visit.patient
