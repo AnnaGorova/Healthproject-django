@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       file:
-        description: "Введіть demo-appointments або шлях до фікстури db/seeds/*.json"
+        description: "Введіть demo-dashboard, demo-appointments або шлях db/seeds/*.json"
         required: true
       commit:
         description: "true = застосувати, false = лише перевірка (відкат)"
@@ -49,9 +49,9 @@ jobs:
       - name: Validate seed input
         run: |
           case "$FILE" in
-            demo-appointments) exit 0 ;;
+            demo-dashboard|demo-appointments) exit 0 ;;
             db/seeds/*.json) test -f "$FILE" ;;
-            *) echo "Use demo-appointments or db/seeds/*.json" >&2; exit 1 ;;
+            *) echo "Use demo-dashboard, demo-appointments or db/seeds/*.json" >&2; exit 1 ;;
           esac
           python3 - "$FILE" <<'PY'
           import json, sys
@@ -95,11 +95,14 @@ jobs:
           MODE=$([ "$DO_COMMIT" = "true" ] && echo apply || echo dryrun)
           echo "Mode: $MODE, file: $FILE"
 
-          SOURCE=demo
-          if [ "$FILE" != "demo-appointments" ]; then
-            SOURCE=fixture
-            scp "$FILE" "$DEPLOY_USER@$DEPLOY_HOST:/tmp/fixture.json"
-          fi
+          case "$FILE" in
+            demo-dashboard) SOURCE=dashboard ;;
+            demo-appointments) SOURCE=demo ;;
+            *)
+              SOURCE=fixture
+              scp "$FILE" "$DEPLOY_USER@$DEPLOY_HOST:/tmp/fixture.json"
+              ;;
+          esac
 
           # Кодуємо пароль для URL і для безпечного читання файла через Bash.
           ENCODED_DB_PASSWORD=$(python3 -c 'import os; from urllib.parse import quote; print(quote(os.environ["DB_SEED_PASSWORD"], safe=""))')
@@ -137,10 +140,14 @@ jobs:
             ls -1t backups/pre-seed-*.sql.gz | tail -n +11 | xargs -r rm --
           fi
 
-          if [ "$SOURCE" = "demo" ]; then
+          if [ "$SOURCE" = "demo" ] || [ "$SOURCE" = "dashboard" ]; then
             flags=()
             if [ "$MODE" = "apply" ]; then flags+=(--apply); fi
-            dc python manage.py seed_demo_appointments "${flags[@]}"
+            if [ "$SOURCE" = "dashboard" ]; then
+              dc python manage.py seed_demo_dashboard --start 2026-12-22 --end 2027-01-05 "${flags[@]}"
+            else
+              dc python manage.py seed_demo_appointments "${flags[@]}"
+            fi
           elif [ "$MODE" = "apply" ]; then
             dc python manage.py loaddata /tmp/fixture.json
             echo "Fixture loaded and committed"
