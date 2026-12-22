@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       file:
-        description: "Введіть demo-dashboard, demo-appointments або шлях db/seeds/*.json"
+        description: "Введіть demo-work-stats, demo-profiles, demo-dashboard, demo-appointments або шлях db/seeds/*.json"
         required: true
       commit:
         description: "true = застосувати, false = лише перевірка (відкат)"
@@ -49,10 +49,10 @@ jobs:
       - name: Validate seed input
         run: |
           case "$FILE" in
-            demo-dashboard|demo-appointments) exit 0 ;;
+            demo-work-stats|demo-profiles|demo-dashboard|demo-appointments) exit 0 ;;
             db/seeds/demo-doctor-scenarios.json) test -f "$FILE"; exit $? ;;
             db/seeds/*.json) test -f "$FILE" ;;
-            *) echo "Use demo-dashboard, demo-appointments or db/seeds/*.json" >&2; exit 1 ;;
+            *) echo "Use demo-work-stats, demo-profiles, demo-dashboard, demo-appointments or db/seeds/*.json" >&2; exit 1 ;;
           esac
           python3 - "$FILE" <<'PY'
           import json, sys
@@ -97,6 +97,8 @@ jobs:
           echo "Mode: $MODE, file: $FILE"
 
           case "$FILE" in
+            demo-work-stats) SOURCE=work_stats ;;
+            demo-profiles) SOURCE=profiles ;;
             demo-dashboard) SOURCE=dashboard ;;
             demo-appointments) SOURCE=demo ;;
             db/seeds/demo-doctor-scenarios.json)
@@ -149,8 +151,10 @@ jobs:
             flags=()
             if [ "$MODE" = "apply" ]; then flags+=(--apply); fi
             case "$SOURCE" in
+              work_stats) dc python manage.py seed_demo_work_stats "${flags[@]}" ;;
+              profiles) dc python manage.py seed_demo_profiles "${flags[@]}" ;;
               dashboard) dc python manage.py seed_demo_dashboard --start 2026-12-22 --end 2027-01-05 "${flags[@]}" ;;
-              scenario) dc python manage.py seed_demo_dashboard --start 2026-12-22 --end 2027-01-05 --scenario /tmp/fixture.json "${flags[@]}" ;;
+              scenario) dc python manage.py seed_demo_dashboard --start 2026-12-22 --end 2026-12-29 --scenario /tmp/fixture.json "${flags[@]}" ;;
               demo) dc python manage.py seed_demo_appointments "${flags[@]}" ;;
             esac
           elif [ "$MODE" = "apply" ]; then
