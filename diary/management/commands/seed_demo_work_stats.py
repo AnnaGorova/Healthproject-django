@@ -2,9 +2,12 @@ from datetime import date, datetime, time, timedelta
 
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
-from diary.models import Appointment, ICD10Code, MedicalConclusion, Question, QuestionMessage, UserProfile
+from diary.models import (
+    Appointment, HealthRecord, ICD10Code, MedicalConclusion, Question, QuestionMessage, UserProfile,
+)
 from diary.views.doctors import get_doctor_work_stats
 from diary.views.slots import get_available_slots
 
@@ -24,6 +27,7 @@ SCENARIOS = (
      'Так, відкрийте графік на телефоні або в кабінеті.'),
 )
 MARKER = 'Демонстрація: огляд роботи лікаря'
+DIARY_MARKER = 'Демонстрація: динаміка показників за 7 і 30 днів.'
 DURATION = timedelta(minutes=30)
 
 
@@ -60,7 +64,7 @@ class Command(BaseCommand):
             day_index = day_date.toordinal()
             if (end - day_date).days >= 7 and day_index % 3 == 0:
                 continue
-            for index in range(1 + (day_index % 2)):
+            for index in range(2 + (day_index % 3)):
                 patient = (olga, demo_patient)[(day_index + index) % 2]
                 complaints, question, answer = SCENARIOS[(day_index + index) % len(SCENARIOS)]
                 key = f'{MARKER} · {day_date.isoformat()} · {index + 1}'
@@ -68,7 +72,7 @@ class Command(BaseCommand):
                     status = ('completed', 'completed', 'completed', 'cancelled', 'scheduled')[
                         (day_index + 2 * index) % 5
                     ]
-                    when = self.free_time(day, doctor, patient)
+                    when = self.free_time(day, doctor, patient, index)
                     if when is not None:
                         visit = Appointment.objects.create(
                             doctor=doctor, patient=patient, date=when, status=status,
@@ -106,19 +110,65 @@ class Command(BaseCommand):
                     QuestionMessage.objects.filter(pk=reply.pk).update(created_at=received + DURATION)
                 created_questions += 1
 
+        patient_count, created_records = self.seed_diaries(olga, start, end)
         stats = [get_doctor_work_stats(doctor, days) for days in (7, 30)]
         if not options['apply']:
             transaction.set_rollback(True)
         mode = 'Applied' if options['apply'] else 'DRY RUN OK'
         self.stdout.write(f'{mode}: new visits={created_visits}, new questions={created_questions}')
+        self.stdout.write(f'Diaries: patients={patient_count}, new records={created_records}')
         for period in stats:
             self.stdout.write(
                 f"Overview {period['days']} days: visits={period['status_total']}, "
                 f"questions={period['question_total']}"
             )
 
-    def free_time(self, day, doctor, patient):
-        for slot in reversed(day['slots']):
+    def seed_diaries(self, olga, start, end):
+        patients = UserProfile.objects.filter(role='patient').filter(
+            Q(pk=olga.pk) | Q(user__username__startswith='demo_', user__email__endswith='@example.com'),
+        ).order_by('pk')
+        fields = (
+            'temperature', 'heart_rate', 'spo2', 'pressure_systolic', 'pressure_diastolic',
+            'blood_sugar', 'weight', 'sleep_hours', 'steps', 'water_intake', 'calories',
+            'pain_level', 'energy_level',
+        )
+        dates = [
+            start + timedelta(days=offset) for offset in range((end - start).days + 1)
+            if ((end - start).days - offset) < 7 or (start.toordinal() + offset) % 3 == 0
+        ]
+        total = 0
+        for patient in patients:
+            current = HealthRecord.objects.filter(user=patient, is_active=True, date__date__range=(start, end))
+            complete = current.filter(**{f'{field}__isnull': False for field in fields})
+            existing_days = set(complete.dates('date', 'day'))
+            for day in dates:
+                if day in existing_days:
+                    continue
+                wave = (day.toordinal() + patient.pk) % 11
+                baseline = patient.pk % 29
+                HealthRecord.objects.create(
+                    user=patient, date=timezone.make_aware(datetime.combine(day, time(18))),
+                    well_being='Добре' if wave < 8 else 'Помірна втома',
+                    temperature=round(36.4 + (wave % 6) / 10, 1),
+                    heart_rate=68 + baseline % 8 + wave, spo2=97 + (wave % 3),
+                    pressure_systolic=111 + baseline % 7 + wave,
+                    pressure_diastolic=70 + baseline % 5 + wave % 7,
+                    blood_sugar=round(4.6 + (wave % 9) / 10, 1),
+                    weight=round(55 + baseline + (wave % 5) / 10, 1),
+                    sleep_hours=6 + (wave % 6) / 2, steps=5100 + wave * 410,
+                    water_intake=1500 + wave * 90, calories=1800 + wave * 50,
+                    mood='good' if wave < 8 else 'okay',
+                    pain_level=wave % 3, energy_level=5 + wave % 5,
+                    complaints='Скарг немає.' if wave < 8 else 'Наприкінці дня відчувалася втома.',
+                    comment=DIARY_MARKER,
+                )
+                total += 1
+        return patients.count(), total
+
+    def free_time(self, day, doctor, patient, index):
+        slots = day['slots']
+        offset = (index * 4 + 2) % len(slots)
+        for slot in slots[offset:] + slots[:offset]:
             if slot['is_booked']:
                 continue
             when = timezone.make_aware(slot['datetime'])
