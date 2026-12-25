@@ -6,64 +6,106 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from ..models import Appointment
-from datetime import date, datetime, time, timedelta
+from datetime import date, timedelta
 from django.utils import timezone
 from django.db import models
-from ..models import MedicalConclusion
+from django.db.models.functions import TruncDate
 from .access import doctor_can_access_patient, get_accessible_patients
 from .records import records
 
 
 @login_required
 def doctor_dashboard(request):
-    """Вибір доступного лікарю пацієнта для перегляду аналітики."""
+    """Статистика роботи поточного лікаря."""
     user_profile = request.user.userprofile
 
     if user_profile.role != 'doctor':
-        raise PermissionDenied("Тільки лікарі можуть бачити дашборд")
+        raise PermissionDenied("Тільки лікарі можуть бачити огляд роботи")
 
-    patients = get_accessible_patients(user_profile).order_by('username', 'pk')
-    patient_field = forms.ModelChoiceField(
-        queryset=patients,
-        error_messages={
-            'required': 'Оберіть пацієнта.',
-            'invalid_choice': 'Оберіть пацієнта зі списку доступних.',
-        },
-    )
-    selection_error = ''
     if 'patient' in request.GET:
+        patient_field = forms.ModelChoiceField(queryset=get_accessible_patients(user_profile))
         try:
             patient = patient_field.clean(request.GET.get('patient'))
-        except ValidationError as error:
-            selection_error = error.messages[0]
+        except ValidationError:
+            raise PermissionDenied('Пацієнт недоступний.')
         else:
             return redirect('patient_analytics', patient_id=patient.pk)
 
-    search = request.GET.get('search', '').strip()
-    if search:
-        patients = patients.filter(
-            models.Q(username__icontains=search) |
-            models.Q(phone__icontains=search)
-        )
-    patients_page = Paginator(patients, 20).get_page(request.GET.get('page'))
-
-    context = get_doctor_home_context(user_profile)
-    context.update({
-        'patients': patients_page.object_list,
-        'patients_page': patients_page,
-        'search': search,
-        'selection_error': selection_error,
+    work_days = 30 if request.GET.get('work_days') == '30' else 7
+    return render(request, 'diary/doctor_dashboard.html', {
+        'work_stats': get_doctor_work_stats(user_profile, work_days),
     })
-    return render(request, 'diary/doctor_dashboard.html', context)
+
+
+def summarize_daily_statuses(queryset, date_field, status_labels, first_day, days):
+    daily_counts = {}
+    statuses = dict.fromkeys(status_labels, 0)
+    for day, status, count in (
+        queryset.filter(status__in=status_labels).order_by().annotate(day=TruncDate(date_field))
+        .values('day', 'status').annotate(total=models.Count('pk')).values_list('day', 'status', 'total')
+    ):
+        daily_counts.setdefault(day, {})[status] = count
+        statuses[status] += count
+
+    peak = max((sum(counts.values()) for counts in daily_counts.values()), default=0)
+    chart = []
+    for offset in range(days):
+        day = first_day + timedelta(days=offset)
+        counts = daily_counts.get(day, {})
+        count = sum(counts.values())
+        chart.append({
+            'day': day, 'count': count, 'height': round(100 * count / peak) if peak else 0,
+            'segments': [
+                {'status': status, 'label': label, 'count': counts.get(status, 0)}
+                for status, label in status_labels.items()
+            ],
+        })
+    return chart, [
+        {'status': status, 'label': label, 'count': statuses[status]}
+        for status, label in status_labels.items()
+    ]
+
+
+def get_doctor_work_stats(doctor, days):
+    today = timezone.localdate()
+    first_day = today - timedelta(days=days - 1)
+    appointments = Appointment.objects.filter(doctor=doctor, date__date__range=(first_day, today))
+    completed = appointments.filter(status='completed')
+    chart, status_chart = summarize_daily_statuses(
+        appointments, 'date',
+        {'completed': 'Завершені', 'scheduled': 'Активні', 'cancelled': 'Скасовані'},
+        first_day, days,
+    )
+    statuses = {entry['status']: entry['count'] for entry in status_chart}
+    total = sum(statuses.values())
+    questions = Question.objects.filter(doctor=doctor, created_at__date__range=(first_day, today))
+    question_chart, question_statuses = summarize_daily_statuses(
+        questions, 'created_at',
+        {'new': 'Очікують відповіді', 'answered': 'Відповідь надано', 'closed': 'Закриті'},
+        first_day, days,
+    )
+    return {
+        'days': days,
+        'first_day': first_day,
+        'last_day': today,
+        'completed': statuses['completed'],
+        'patients': completed.order_by().values('patient_id').distinct().count(),
+        'cancelled': statuses['cancelled'],
+        'chart': chart,
+        'status_chart': status_chart,
+        'status_total': total,
+        'completed_share': round(100 * statuses['completed'] / total) if total else 0,
+        'active_boundary': round(100 * (statuses['completed'] + statuses['scheduled']) / total) if total else 0,
+        'question_statuses': question_statuses,
+        'question_chart': question_chart,
+        'question_total': sum(entry['count'] for entry in question_statuses),
+    }
 
 
 def get_doctor_home_context(user_profile):
-    """Спільні дані карток головної сторінки та детальних блоків дашборда."""
     now = timezone.now()
     today = timezone.localdate()
-    notifications_from = timezone.make_aware(
-        datetime.combine(today - timedelta(days=6), time.min)
-    )
+    notifications_from = now - timedelta(hours=24)
     accessible_patients = get_accessible_patients(user_profile)
     new_records = HealthRecord.objects.filter(
         user__in=accessible_patients,
@@ -71,15 +113,19 @@ def get_doctor_home_context(user_profile):
         date__gte=notifications_from,
         date__lte=now,
     ).select_related('user').order_by('-date', '-pk')
-    new_patients = accessible_patients.filter(
-        user__date_joined__gte=notifications_from,
-        user__date_joined__lte=now,
-    ).order_by('-user__date_joined', '-pk')
-    new_appointments = Appointment.objects.filter(
+    # Новий пацієнт — за першим нескасованим записом саме до цього лікаря,
+    # незалежно від дати реєстрації та запланованої дати прийому.
+    first_appointment = Appointment.objects.filter(
         doctor=user_profile,
-        created_at__gte=notifications_from,
-        created_at__lte=now,
-    ).exclude(status='cancelled').select_related('patient').order_by('-created_at', '-pk')
+        patient_id=models.OuterRef('pk'),
+        status__in=['scheduled', 'completed'],
+    ).order_by('created_at', 'pk').values('created_at')[:1]
+    new_patients = accessible_patients.select_related('user').annotate(
+        first_appointment_created_at=models.Subquery(first_appointment),
+    ).filter(
+        first_appointment_created_at__gte=notifications_from,
+        first_appointment_created_at__lte=now,
+    ).order_by('-first_appointment_created_at', '-pk')
 
     # Прийоми на сьогодні (крім скасованих)
     today_appointments = Appointment.objects.filter(
@@ -87,41 +133,21 @@ def get_doctor_home_context(user_profile):
         date__date=today,
     ).exclude(
         status='cancelled'
-    ).select_related('patient', 'conclusion').order_by('date')
+    ).select_related('patient').order_by('date', 'pk')
 
-    # Прийоми з попередніх днів без висновку
-    past_pending_qs = Appointment.objects.filter(
-        doctor=user_profile,
-        status='scheduled',
-        date__date__lt=today,
-    )
-    past_pending_count = past_pending_qs.count()
-    past_pending = past_pending_qs.select_related('patient').order_by('date')[:10]
-
-    # Останні висновки
-    recent_conclusions = MedicalConclusion.objects.filter(
-        doctor=user_profile
-    ).select_related('patient', 'appointment', 'icd10').order_by('-created_at')[:5]
-
-    # Нові звернення
     new_questions = Question.objects.filter(
         doctor=user_profile,
-        status='new'
-    ).select_related('patient').order_by('-created_at')
+        status='new',
+        created_at__range=(notifications_from, now),
+    ).select_related('patient').order_by('-created_at', '-pk')
 
     return {
-        'now': now,
         'today_appointments': today_appointments,
-        'past_pending': past_pending,
-        'past_pending_count': past_pending_count,
-        'recent_conclusions': recent_conclusions,
         'new_questions': new_questions,
         'new_records_count': new_records.count(),
         'new_records': new_records[:10],
         'new_patients_count': new_patients.count(),
         'new_patients': new_patients[:10],
-        'new_appointments_count': new_appointments.count(),
-        'new_appointments': new_appointments[:10],
     }
 
 
@@ -136,7 +162,7 @@ def doctor_patients(request):
     patients = (
         get_accessible_patients(user_profile)
         .select_related('user')
-        .order_by('username')
+        .order_by('username', 'pk')
     )
     
     search = request.GET.get('search', '').strip()
@@ -171,8 +197,14 @@ def doctor_patients(request):
         except ValueError:
             pass
     
+    patients_page = Paginator(patients, 10).get_page(request.GET.get('page'))
+    pagination_params = request.GET.copy()
+    pagination_params.pop('page', None)
+
     return render(request, 'diary/doctor_patients.html', {
-        'patients': patients,
+        'patients': patients_page.object_list,
+        'patients_page': patients_page,
+        'pagination_query': pagination_params.urlencode(),
         'search': search,
         'gender': gender,
         'age_from': age_from,
@@ -214,13 +246,32 @@ def users_list(request):
 @login_required
 def doctors_list(request):
     """Список всіх лікарів"""
-    doctors = UserProfile.objects.filter(
+    doctors = UserProfile.objects.select_related('doctor_profile').filter(
         role='doctor',
         user__is_active=True,
     )
-    
+    specialties = (
+        doctors.exclude(doctor_profile__specialty__isnull=True)
+        .exclude(doctor_profile__specialty='')
+        .order_by('doctor_profile__specialty')
+        .values_list('doctor_profile__specialty', flat=True)
+        .distinct()
+    )
+    specialty = request.GET.get('specialty', '').strip()
+    search = request.GET.get('q', '').strip()
+    if specialty:
+        doctors = doctors.filter(doctor_profile__specialty=specialty)
+    for term in search.split():
+        doctors = doctors.filter(
+            models.Q(username__icontains=term)
+            | models.Q(doctor_profile__specialty__icontains=term)
+        )
+
     return render(request, 'diary/doctors_list.html', {
         'doctors': doctors,
+        'specialties': specialties,
+        'selected_specialty': specialty,
+        'doctor_search': search,
     })
 
 
@@ -240,7 +291,9 @@ def patient_card(request, patient_id):
     
     # Дані пацієнта
     active_records = HealthRecord.objects.filter(user=patient, is_active=True).order_by('-date', '-pk')
-    records = active_records[:10]
+    records_page = Paginator(active_records, 5).get_page(request.GET.get('records_page'))
+    records_pagination_query = request.GET.copy()
+    records_pagination_query.pop('records_page', None)
     parameters = []
     for key, label, unit, theme, icon in [
         ('temperature', 'Температура', '°C', 'mint', 'temperature.svg'),
@@ -255,7 +308,7 @@ def patient_card(request, patient_id):
         if measurement is not None:
             value = '/'.join(f'{getattr(measurement, field):g}' for field in fields)
         parameters.append({
-            'label': label, 'value': value, 'unit': unit, 'theme': theme,
+            'key': key, 'label': label, 'value': value, 'unit': unit, 'theme': theme,
             'icon': 'diary/images/' + icon,
             'date': measurement.date if measurement else None,
         })
@@ -263,10 +316,17 @@ def patient_card(request, patient_id):
         doctor=user_profile,
         patient=patient
     ).select_related('doctor', 'cancelled_by', 'conclusion').order_by('-date', '-pk')
+    appointments_page = Paginator(appointments, 5).get_page(request.GET.get('appointments_page'))
+    appointments_pagination_query = request.GET.copy()
+    appointments_pagination_query.pop('appointments_page', None)
     
     return render(request, 'diary/patient_card.html', {
         'patient': patient,
-        'records': records,
-        'appointments': appointments,
+        'records': records_page.object_list,
+        'records_page': records_page,
+        'records_pagination_query': records_pagination_query.urlencode(),
+        'appointments': appointments_page.object_list,
+        'appointments_page': appointments_page,
+        'appointments_pagination_query': appointments_pagination_query.urlencode(),
         'patient_parameters': parameters,
     })

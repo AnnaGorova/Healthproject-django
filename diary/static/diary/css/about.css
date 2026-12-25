@@ -1,55 +1,67 @@
 .health-theme .content-wrapper:has(> .about-container) {
-    padding-left: 0;
-    padding-right: 0;
+    margin-bottom: 0;
+    padding: 0;
 }
 
-@media (min-width: 769px) {
-    .health-theme .main-content:has(.top-header .patient-search)
-        > .content-wrapper:has(> .about-container) {
-        margin-left: 24px;
+.health-theme .main-content:has(.about-container) > .top-header { margin-bottom: 12px; }
+
+@media (min-width: 1101px) {
+    .health-theme .app-container:has(.about-container),
+    .health-theme .main-content:has(.about-container) { min-height: 0; }
+    .health-theme .app-container:has(.about-container) { padding-block-end: 16px; }
+    .health-theme .app-container:has(.about-container) > .sidebar { align-self: stretch; }
+    .health-theme .app-container:has(.about-container) > .sidebar .sidebar-header {
+        padding-block-end: 16px;
+    }
+    .health-theme .app-container:has(.about-container) > .sidebar .sidebar-nav ul {
+        padding-block-end: 10px;
+    }
+    .health-theme .app-container:has(.about-container) > .sidebar .nav-link {
+        min-height: 54px;
+        margin-block-end: 3px;
+        padding-block: 6px;
     }
 }
 
+
 .health-theme .about-container {
+    --about-gap: clamp(12px, 1.25cqw, 18px);
     container-type: inline-size;
+}
+
+.health-theme .about-title {
+    margin: 0 0 12px;
+    padding-inline-start: 8px;
+    color: #1b303e;
+    font-size: clamp(20px, 3vw, 26px);
+    line-height: 1.25;
 }
 
 .health-theme .about-page {
     display: grid;
-    gap: 3.13cqw;
+    gap: var(--about-gap);
     font-family: "Inter", sans-serif;
     color: #000000;
 }
 
 .health-theme .about-row {
     display: grid;
-    gap: 1.42cqw;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: var(--about-gap);
     align-items: stretch;
-}
-
-/* Пропорції карток відповідають розмірам у Figma. */
-.health-theme .about-row-top {
-    grid-template-columns: minmax(0, 756fr) minmax(0, 630fr);
-}
-
-.health-theme .about-row-bottom {
-    grid-template-columns: minmax(0, 890fr) minmax(0, 500fr);
 }
 
 .health-theme .about-card {
     box-sizing: border-box;
     min-width: 0;
-    padding: 4.27cqw;
-    border-radius: 3.56cqw;
+    padding: clamp(18px, 2.15cqw, 26px);
+    border-radius: 20px;
     background: #f7f9f8;
 }
 
-.health-theme .about-row-top .about-card { min-height: 38.34cqw; }
-.health-theme .about-row-bottom .about-card { min-height: 40.33cqw; }
-
 .health-theme .about-label {
     margin: 0 0 0.85cqw;
-    font-size: 1.368cqw;
+    font-size: 1.5cqw;
     font-weight: 500;
     line-height: 1.5;
 }
@@ -57,7 +69,7 @@
 .health-theme .about-card h2 {
     margin: 0;
     color: #1b303e;
-    font-size: 2.048cqw;
+    font-size: 2.25cqw;
     font-weight: 500;
     line-height: 1.5;
 }
@@ -68,8 +80,8 @@
 }
 
 .health-theme .about-description {
-    margin: 4.27cqw 0 0;
-    font-size: 1.368cqw;
+    margin: 12px 0 0;
+    font-size: 1.7cqw;
     font-weight: 500;
     line-height: 1.5;
 }
@@ -77,13 +89,12 @@
 .health-theme .about-resources {
     display: flex;
     flex-direction: column;
-    gap: 2.28cqw;
-    padding: 4.27cqw 2.56cqw;
+    gap: clamp(10px, 1.1cqw, 16px);
 }
 
 .health-theme .about-resource h3 {
-    margin: 0 0 1.42cqw;
-    font-size: 1.368cqw;
+    margin: 0 0 0.8cqw;
+    font-size: 1.55cqw;
     font-weight: 500;
     line-height: 1.5;
 }
@@ -91,11 +102,11 @@
 .health-theme .about-link,
 .health-theme .about-guide summary {
     display: block;
-    padding: 1cqw 1.42cqw;
+    padding: 0.75cqw 1.42cqw;
     border-radius: 999px;
     background: #b3d5b4;
     color: #1b303e;
-    font-size: 1.368cqw;
+    font-size: 1.5cqw;
     font-weight: 500;
     line-height: 1.5;
     text-align: center;
@@ -117,29 +128,23 @@
 
 .health-theme .about-guide p {
     margin: 1.14cqw 0 0;
-    font-size: 1.024cqw;
+    font-size: 1.25cqw;
     line-height: 1.5;
 }
 
 .health-theme .about-version {
     margin: 0;
     color: #64748b;
-    font-size: 1.024cqw;
+    font-size: 1.25cqw;
     line-height: 1.5;
 }
 
 /* На вузькій сторінці зберігаємо читабельність тексту. */
 @container (max-width: 800px) {
     .health-theme .about-page,
-    .health-theme .about-row { gap: 20px; }
+    .health-theme .about-row { gap: 12px; }
     .health-theme .about-row { grid-template-columns: 1fr; }
-    .health-theme .about-row-top .about-card,
-    .health-theme .about-row-bottom .about-card { min-height: auto; }
-    .health-theme .about-card {
-        min-height: auto;
-        padding: 24px;
-        border-radius: 24px;
-    }
+    .health-theme .about-card { padding: 20px; }
     .health-theme .about-card h2 { font-size: 19px; }
     .health-theme .about-label,
     .health-theme .about-description,
@@ -149,10 +154,25 @@
     .health-theme .about-guide p,
     .health-theme .about-version { font-size: 14px; }
     .health-theme .about-label { margin-bottom: 12px; }
-    .health-theme .about-description { margin-top: 28px; }
-    .health-theme .about-resources { gap: 24px; }
+    .health-theme .about-description { margin-top: 12px; }
+    .health-theme .about-resources { gap: 16px; }
     .health-theme .about-resource h3 { margin-bottom: 14px; }
     .health-theme .about-link,
     .health-theme .about-guide summary { padding: 10px 16px; }
     .health-theme .about-guide p { margin-top: 16px; }
+}
+
+@media (max-width: 768px) {
+    .health-theme .about-page,
+    .health-theme .about-row { gap: 8px; }
+    .health-theme .about-card {
+        padding: 12px;
+        border-radius: 12px;
+        background: #fff;
+    }
+    .health-theme .about-card h2 { font-size: 17px; line-height: 1.35; }
+    .health-theme .about-card h2 span { display: inline; }
+    .health-theme .about-label { margin-bottom: 5px; color: #52657c; font-size: 11px; }
+    .health-theme .about-description { margin-top: 7px; line-height: 1.45; }
+    .health-theme .about-resources { gap: 10px; }
 }

@@ -1,0 +1,84 @@
+{% load static %}
+<section class="doctor-dashboard-block doctor-work-stats" id="doctor-work-stats" aria-labelledby="doctor-work-stats-title">
+    <div class="doctor-work-stats-heading doctor-work-main-heading">
+        <h2 id="doctor-work-stats-title">Статистика роботи лікаря</h2>
+        <div class="doctor-work-date-row">
+            <p>{{ work_stats.first_day|date:"d.m.Y" }} — {{ work_stats.last_day|date:"d.m.Y" }}</p>
+            <nav class="doctor-work-period" aria-label="Період статистики">
+                <a href="?work_days=7#doctor-work-stats"{% if work_stats.days == 7 %} aria-current="true"{% endif %}>7 днів</a>
+                <a href="?work_days=30#doctor-work-stats"{% if work_stats.days == 30 %} aria-current="true"{% endif %}>30 днів</a>
+            </nav>
+        </div>
+    </div>
+    <dl class="doctor-work-totals">
+        <div class="doctor-work-total-all">
+            <dt><span class="doctor-work-total-icon" aria-hidden="true"><img src="{% static 'diary/images/calendar.svg' %}" width="20" height="20" alt=""></span>Усього прийомів</dt>
+            <dd>{{ work_stats.status_total }}</dd>
+        </div>
+        <div class="doctor-work-total-patients">
+            <dt><span class="doctor-work-total-icon" aria-hidden="true"><img src="{% static 'diary/images/doctor-avatar.svg' %}" width="22" height="22" alt=""></span>Прийнято пацієнтів</dt>
+            <dd>{{ work_stats.patients }}</dd>
+        </div>
+        <div class="doctor-work-total-completed">
+            <dt><span class="doctor-work-total-icon" aria-hidden="true">✓</span>Завершено прийомів</dt>
+            <dd>{{ work_stats.completed }}</dd>
+        </div>
+        <div class="doctor-work-total-cancelled">
+            <dt><span class="doctor-work-total-icon" aria-hidden="true">×</span>Скасовано прийомів</dt>
+            <dd>{{ work_stats.cancelled }}</dd>
+        </div>
+    </dl>
+    <div class="doctor-work-charts">
+    <section class="doctor-work-chart-panel" aria-labelledby="doctor-work-chart-title">
+        <h3 id="doctor-work-chart-title"><span class="doctor-work-chart-icon" aria-hidden="true"><img src="{% static 'diary/images/calendar.svg' %}" width="18" height="18" alt=""></span>Прийоми за днями</h3>
+        {% if not work_stats.status_total %}
+            <p>За цей період прийомів немає.</p>
+        {% endif %}
+        {% include "diary/includes/doctor_work_daily_chart.html" with entries=work_stats.chart title_id="doctor-work-chart-title" chart_id="doctor-work-appointments-chart" list_label="Кількість прийомів за кожну дату" only %}
+    </section>
+    <section class="doctor-work-chart-panel doctor-work-status" aria-labelledby="doctor-work-status-title">
+        <h3 id="doctor-work-status-title"><span class="doctor-work-chart-icon" aria-hidden="true"><img src="{% static 'diary/images/my-appointments.svg' %}" width="18" height="18" alt=""></span>Статуси прийомів</h3>
+        <div class="doctor-work-canvas doctor-work-canvas-ring" hidden>
+            <canvas id="doctor-work-status-chart" role="img" aria-labelledby="doctor-work-status-title"></canvas>
+            <div class="doctor-work-canvas-total" aria-hidden="true"><strong>{{ work_stats.status_total }}</strong><span>усього</span></div>
+        </div>
+        <div class="doctor-work-status-ring{% if not work_stats.status_total %} is-empty{% endif %}"
+             style="--completed-share: {{ work_stats.completed_share }}%; --active-boundary: {{ work_stats.active_boundary }}%" aria-hidden="true">
+            <div><strong>{{ work_stats.status_total }}</strong><span>усього</span></div>
+        </div>
+        <ul class="doctor-work-status-legend">
+            {% for entry in work_stats.status_chart %}
+                <li class="status-{{ entry.status }}">
+                    <span class="doctor-work-status-color" aria-hidden="true"></span>
+                    {{ entry.label }} <strong>{{ entry.count }}</strong>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+    </div>
+</section>
+<section class="doctor-dashboard-block doctor-work-stats doctor-work-questions" id="doctor-work-questions" aria-labelledby="doctor-work-questions-title">
+    <div class="doctor-work-stats-heading">
+        <div>
+            <h2 id="doctor-work-questions-title">Звернення пацієнтів</h2>
+            <p>Надійшло за вибраний період — <strong>{{ work_stats.question_total }}</strong></p>
+        </div>
+        <div class="doctor-work-questions-actions">
+            <nav class="doctor-work-period" aria-label="Період статистики звернень">
+                <a href="?work_days=7#doctor-work-questions"{% if work_stats.days == 7 %} aria-current="true"{% endif %}>7 днів</a>
+                <a href="?work_days=30#doctor-work-questions"{% if work_stats.days == 30 %} aria-current="true"{% endif %}>30 днів</a>
+            </nav>
+            <a href="{% url 'all_questions' %}" class="doctor-work-button doctor-work-secondary">До звернень →</a>
+        </div>
+    </div>
+    <h3 id="doctor-work-question-chart-title">Звернення за днями</h3>
+    {% include "diary/includes/doctor_work_daily_chart.html" with entries=work_stats.question_chart title_id="doctor-work-question-chart-title" chart_id="doctor-work-questions-chart" list_label="Кількість звернень за кожну дату" only %}
+    <ul class="doctor-work-status-legend">
+        {% for entry in work_stats.question_statuses %}
+            <li class="status-{{ entry.status }}">
+                <span class="doctor-work-status-color" aria-hidden="true"></span>
+                {{ entry.label }} <strong>{{ entry.count }}</strong>
+            </li>
+        {% endfor %}
+    </ul>
+</section>

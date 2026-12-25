@@ -1,8 +1,21 @@
+from datetime import datetime
+
 from django import forms
+from django.utils import timezone
+
 from ..models import HealthRecord
 
 
 class HealthRecordForm(forms.ModelForm):
+    record_day = forms.DateField(
+        label='Дата запису',
+        input_formats=['%d.%m.%Y', '%Y-%m-%d'],
+        widget=forms.DateInput(
+            format='%d.%m.%Y',
+            attrs={'placeholder': 'ДД.ММ.РРРР'},
+        ),
+        error_messages={'invalid': 'Введіть дату у форматі ДД.ММ.РРРР.'},
+    )
        
     class Meta:
         model = HealthRecord
@@ -28,6 +41,13 @@ class HealthRecordForm(forms.ModelForm):
             ]
         
 
+        widgets = {
+            'well_being': forms.TextInput(attrs={'autocomplete': 'off'}),
+            'mood': forms.Select(attrs={'class': 'health-styled-select'}),
+            'energy_level': forms.Select(attrs={'class': 'health-styled-select'}),
+            'pain_level': forms.Select(attrs={'class': 'health-styled-select'}),
+        }
+
         labels = {
             'well_being': 'Самопочуття',
             'temperature': 'Температура (°C)',
@@ -49,6 +69,25 @@ class HealthRecordForm(forms.ModelForm):
             
         }
 
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.today = timezone.localdate()
+        self.original_day = timezone.localdate(self.instance.date) if self.instance.pk else self.today
+        self.initial['record_day'] = self.original_day
+
+    def clean_record_day(self):
+        day = self.cleaned_data['record_day']
+        if day > self.today:
+            raise forms.ValidationError('Дата запису не може бути в майбутньому.', code='future_date')
+        return day
+
+    def save(self, commit=True):
+        day = self.cleaned_data.get('record_day')
+        if day is not None and day != self.original_day:
+            local_now = timezone.localtime()
+            self.instance.date = timezone.make_aware(datetime.combine(day, local_now.time()))
+        return super().save(commit=commit)
 
     def clean(self):
         cleaned_data = super().clean()

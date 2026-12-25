@@ -1,10 +1,13 @@
 from django import forms
 from ..models import UserProfile
+from datetime import date
 import re
 
 class UserProfileForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        gender = self.fields['gender']
+        gender.choices = [('', 'Не вказано'), *[(value, label) for value, label in gender.choices if value]]
         if self.instance.role in ('patient', 'admin', 'doctor'):
             self.fields['date_of_birth'].widget = forms.DateInput(
                 format='%d.%m.%Y',
@@ -57,7 +60,7 @@ class UserProfileForm(forms.ModelForm):
                 'maxlength': '13',
                 'title': 'Введіть +380 та 9 цифр, без пробілів'
             }),
-            'gender': forms.Select(attrs={'class': 'form-control'}),
+            'gender': forms.Select(attrs={'class': 'form-control health-styled-select'}),
             'date_of_birth': forms.DateInput(format='%Y-%m-%d', attrs={
                 'class': 'form-control', 
                 'type': 'date'
@@ -68,6 +71,12 @@ class UserProfileForm(forms.ModelForm):
             'phone': 'Формат: +380XXXXXXXXX',
         }
 
+
+    def clean_date_of_birth(self):
+        birth_date = self.cleaned_data.get('date_of_birth')
+        if birth_date and birth_date < date(1900, 1, 1):
+            raise forms.ValidationError('Дата народження має бути не раніше 01.01.1900.')
+        return birth_date
 
     def clean_username(self):
         value = self.cleaned_data.get('username', '')

@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="uk" class="health-shell">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %} Щоденник самопочуття {% endblock %}</title>
 
     {% load static %}
+    <link rel="preload" href="{% static 'diary/fonts/inter/Inter-variable.ttf' %}" as="font" type="font/ttf" crossorigin>
     <link rel="stylesheet" href="{% static 'diary/css/style.css' %}">
     <link rel="stylesheet" href="{% static 'diary/css/forms.css' %}">
     <link rel="stylesheet" href="{% static 'diary/css/health-theme.css' %}">
@@ -14,6 +15,17 @@
     
     {% block extra_css %}
     {% endblock %}
+    <link rel="stylesheet" href="{% static 'diary/css/mobile-navigation.css' %}">
+    <noscript>
+        <style>
+            @media (max-width: 768px) {
+                .health-theme .mobile-site-header .mobile-menu-toggle { display: none; }
+                .health-theme .mobile-site-header:has(.mobile-menu-toggle[aria-expanded="false"]) + .sidebar {
+                    display: block;
+                }
+            }
+        </style>
+    </noscript>
 
 </head>
 <body class="health-theme">
@@ -24,6 +36,12 @@
     </div>
 
     <div class="app-container">
+        <header class="mobile-site-header">
+            {% include "diary/includes/mobile_brand.html" %}
+            <button type="button" class="mobile-menu-toggle" aria-label="Меню" aria-controls="site-sidebar" aria-expanded="false">
+                <span aria-hidden="true"></span>
+            </button>
+        </header>
         {% include "diary/includes/navbar.html" %}
 
          <main class="main-content">
@@ -38,12 +56,22 @@
                                  width="24" height="24" alt="Пошук">
                             <input type="search" id="patient-search-input"
                                    data-url="{% url 'patient_search' %}"
-                                   placeholder="Пошук лікарів, записів, показників…"
+                                   placeholder="Пошук у кабінеті"
                                    autocomplete="off" aria-controls="patient-search-results">
                         </div>
                         <div id="patient-search-results" class="patient-search-results" hidden></div>
                         <span id="patient-search-status" class="patient-search-label" role="status"></span>
                     </div>
+                {% elif doctor_home %}
+                    <form class="patient-search" action="{% url 'doctor_patients' %}" method="get" role="search">
+                        <div class="patient-search-control">
+                            <button class="doctor-home-search-submit" type="submit" aria-label="Знайти пацієнта">
+                                <img src="{% static 'diary/images/search.svg' %}" width="24" height="24" alt="">
+                            </button>
+                            <input type="search" id="patient-search-input" name="search" aria-label="Пошук пацієнтів"
+                                   placeholder="Пошук пацієнтів за ім’ям або телефоном…">
+                        </div>
+                    </form>
                 {% else %}
                     <h1>{% block page_title %}Головна{% endblock %}</h1>
                 {% endif %}
@@ -78,9 +106,11 @@
             </header>
         
             {% if messages %}
+                {% if health_parameters %}<div class="home-messages">{% endif %}
                 {% for message in messages %}
                     <div class="message message-{{ message.tags }}">{{ message }}</div>
                 {% endfor %}
+                {% if health_parameters %}</div>{% endif %}
             {% endif %}
         
     
@@ -93,13 +123,14 @@
             </div>
         
 
-            {% include "diary/includes/footer.html" %}
         </main>
 
     </div>
        
       
 
+    {% include "diary/includes/mobile_navigation.html" %}
+    <script src="{% static 'diary/js/mobile-navigation.js' %}" defer></script>
     <script src="{% static 'diary/js/main.js' %}"></script>
 
 

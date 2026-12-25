@@ -1,3 +1,6 @@
+import re
+from urllib.parse import urlsplit
+
 from django.shortcuts import render, redirect
 from ..models import Question
 from django.shortcuts import get_object_or_404
@@ -11,6 +14,8 @@ from django.views.decorators.http import require_GET
 from django.core.paginator import Paginator
 from django.db.models import Q, OuterRef, Subquery
 from django.db.models.functions import Coalesce, Greatest
+from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from ..models import QuestionMessage
 from .access import is_admin_or_superuser
 
@@ -64,7 +69,7 @@ def ask_question(request):
        
     # Тільки пацієнти
     if user_profile.role != 'patient':
-        raise PermissionDenied("Тільки пацієнти можуть задавати питання")
+        raise PermissionDenied("Тільки пацієнти можуть надсилати звернення")
 
     if request.method == 'POST':
         form = DoctorQuestionForm(request.POST)
@@ -90,7 +95,7 @@ def my_questions(request):
     user_profile = request.user.userprofile
     # Тільки пацієнти
     if user_profile.role != 'patient':
-        raise PermissionDenied("Тільки пацієнти можуть бачити свої питання")
+        raise PermissionDenied("Тільки пацієнти можуть бачити свої звернення")
     
     context = _question_list_context(
         request, Question.objects.filter(patient=user_profile), 'doctor',
@@ -141,23 +146,32 @@ def _question_list_context(request, questions, counterpart):
         ),
     )
     if search:
-        questions = questions.filter(
+        matching_message = latest_message.filter(text__icontains=search)
+        questions = questions.annotate(
+            matching_text=Subquery(matching_message.values('text')[:1]),
+        )
+        matches = (
             Q(**{f'{counterpart}__username__icontains': search})
-            | Q(**{f'{counterpart}__user__email__icontains': search})
-            | Q(phone__icontains=search)
             | Q(question__icontains=search)
             | Q(answer__icontains=search)
-            | Q(messages__text__icontains=search)
-        ).distinct()
+            | Q(matching_text__isnull=False)
+        )
+        if counterpart == 'patient':
+            matches |= Q(patient__user__email__icontains=search) | Q(phone__icontains=search)
+        questions = questions.filter(matches)
     if status:
         questions = questions.filter(status=status)
-    page = Paginator(questions.order_by('-last_activity', '-pk'), 15).get_page(request.GET.get('page'))
+    page = Paginator(questions.order_by('-last_activity', '-pk'), 10).get_page(request.GET.get('page'))
+    search_pattern = re.compile(re.escape(search), re.IGNORECASE) if search else None
     for question in page:
-        question.preview = question.question
-        if question.answer:
-            question.preview = question.answer
-        if question.latest_date:
-            question.preview = question.latest_text
+        question.preview = question.latest_text or question.answer or question.question
+        if search_pattern:
+            for text in (question.matching_text, question.answer, question.question):
+                match = search_pattern.search(text or '')
+                if match:
+                    start = max(0, match.start() - 40)
+                    question.preview = ('…' if start else '') + text[start:]
+                    break
     query = request.GET.copy()
     query.pop('page', None)
     return {
@@ -168,6 +182,17 @@ def _question_list_context(request, questions, counterpart):
         'status_options': Question.STATUS_CHOICES,
         'filter_query': query.urlencode(),
     }
+
+
+def _question_back_url(request, *, patient_view=False):
+    inbox_url = reverse('my_questions' if patient_view else 'all_questions')
+    sources = {inbox_url} if patient_view else {inbox_url, reverse('doctor_dashboard')}
+    for candidate in (request.GET.get('next', ''), request.META.get('HTTP_REFERER', '')):
+        if candidate and url_has_allowed_host_and_scheme(
+            candidate, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+        ) and urlsplit(candidate).path in sources:
+            return candidate
+    return inbox_url
 
 
 @login_required
@@ -185,13 +210,14 @@ def answer_question(request, question_id):
     
     # 2. Перевіряємо доступ → 403 (замість 404)
     if question.doctor != user_profile:
-        raise PermissionDenied("Це питання адресовано іншому лікарю")
+        raise PermissionDenied("Це звернення адресовано іншому лікарю")
 
+    back_url = _question_back_url(request)
     if question.status == 'closed' and request.method == 'POST':
         if wants_json:
-            return JsonResponse({'error': 'Це питання закрито'}, status=409)
-        messages.error(request, "Це питання закрито")
-        return redirect('all_questions')
+            return JsonResponse({'error': 'Це звернення закрито'}, status=409)
+        messages.error(request, "Це звернення закрито")
+        return redirect(back_url)
     
     if request.method == 'POST':
         answer = request.POST.get('answer', '').strip()
@@ -218,11 +244,13 @@ def answer_question(request, question_id):
 
             messages.success(request, "✅ Відповідь надіслано")
             if close:
-                return redirect('all_questions')
-            return redirect('answer_question', question_id=question.pk)
+                return redirect(back_url)
+            return redirect(reverse('answer_question', args=[question.pk], query={'next': back_url}))
     
     return render(request, 'diary/answer_question.html', {
         'question': question,
+        'back_url': back_url,
+        'back_to_dashboard': urlsplit(back_url).path == reverse('doctor_dashboard'),
         'answer_draft': request.POST.get('answer', ''),
         'close_checked': request.POST.get('close') == 'on',
     })
@@ -244,6 +272,7 @@ def reply_question(request, question_id):
         id=question_id, 
         patient=request.user.userprofile
     )
+    back_url = _question_back_url(request, patient_view=True)
     
     if request.method == 'POST' and not question.doctor.user.is_active:
         if wants_json:
@@ -252,13 +281,13 @@ def reply_question(request, question_id):
             request,
             "Лікар більше не приймає звернення. Оберіть іншого лікаря."
         )
-        return redirect('my_questions')
+        return redirect(back_url)
 
     if request.method == 'POST' and question.status == 'closed':
         if wants_json:
-            return JsonResponse({'error': 'Це питання закрито'}, status=409)
-        messages.error(request, "❌ Це питання закрито")
-        return redirect('my_questions')
+            return JsonResponse({'error': 'Це звернення закрито'}, status=409)
+        messages.error(request, "❌ Це звернення закрито")
+        return redirect(back_url)
     
     if request.method == 'POST':
         text = request.POST.get('text', '').strip()
@@ -279,10 +308,11 @@ def reply_question(request, question_id):
                 return _question_response(question, patient_view=True)
 
             messages.success(request, "✅ Повідомлення надіслано")
-            return redirect('reply_question', question_id=question.pk)
+            return redirect(reverse('reply_question', args=[question.pk], query={'next': back_url}))
     
     return render(request, 'diary/answer_question.html', {
         'question': question,
         'patient_view': True,
+        'back_url': back_url,
         'answer_draft': request.POST.get('text', ''),
     })

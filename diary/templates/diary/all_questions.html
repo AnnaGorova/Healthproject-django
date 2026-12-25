@@ -1,35 +1,43 @@
 {% extends "diary/base.html" %}
 {% load static %}
-{% block title %}{% if patient_view %}Мої питання{% else %}Питання від пацієнтів{% endif %}{% endblock %}
-{% block page_title %}{% if patient_view %}Мої питання{% else %}Питання від пацієнтів{% endif %}{% endblock %}
+{% block title %}{% if patient_view %}Мої звернення{% else %}Звернення пацієнтів{% endif %}{% endblock %}
+{% block page_title %}{% if patient_view %}Мої звернення{% else %}Звернення пацієнтів{% endif %}{% endblock %}
 {% block content %}
-<section class="doctor-question-inbox{% if patient_view %} patient-question-inbox{% endif %}" data-question-inbox {% if patient_view %}data-patient-inbox{% endif %} aria-labelledby="inbox-title">
+<section class="doctor-question-inbox{% if patient_view %} patient-question-inbox{% endif %}" data-question-inbox {% if patient_view %}data-patient-inbox aria-labelledby="inbox-title"{% else %}aria-label="Звернення пацієнтів"{% endif %}>
     <div class="doctor-inbox-heading">
+        {% if patient_view %}
         <div class="doctor-chat-heading">
-            <h2 id="inbox-title">{% if patient_view %}Мої питання{% else %}Питання від пацієнтів{% endif %}</h2>
-            {% if patient_view %}<a href="{% url 'ask_question' %}" class="patient-records-create">+ Нове запитання</a>{% endif %}
+            <h2 id="inbox-title">Мої звернення</h2>
+            <a href="{% url 'ask_question' %}" class="patient-records-create">+ Нове звернення</a>
         </div>
-        <form method="get" class="doctor-inbox-filters" role="search">
+        {% endif %}
+        <form method="get" class="doctor-inbox-filters" role="search" autocomplete="off">
             <div>
                 <label for="inbox-search">Пошук</label>
                 <input id="inbox-search" type="search" name="q" value="{{ search }}"
+                       autocomplete="off"
                        placeholder="{% if patient_view %}Лікар або текст повідомлення{% else %}Пацієнт, телефон або текст повідомлення{% endif %}">
             </div>
             <div>
                 <label for="inbox-status">Статус</label>
-                <select id="inbox-status" name="status">
-                    <option value="">{% if patient_view %}Усі питання{% else %}Усі звернення{% endif %}</option>
+                <select id="inbox-status" name="status" class="health-styled-select">
+                    <option value="">Усі звернення</option>
                     {% for value, label in status_options %}
                         <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
                     {% endfor %}
                 </select>
             </div>
-            <button type="submit">Знайти</button>
+            <div class="inbox-filter-actions">
+                <button type="submit">Знайти</button>
+                {% if search or selected_status %}
+                    <a href="{% if patient_view %}{% url 'my_questions' %}{% else %}{% url 'all_questions' %}{% endif %}"
+                       class="inbox-filter-reset">Очистити</a>
+                {% endif %}
+            </div>
         </form>
         <p class="question-sync-status" data-inbox-sync role="status"></p>
     </div>
     <div data-inbox-results>
-        <p class="doctor-inbox-count">Звернень: {{ page_obj.paginator.count }}</p>
         <div class="doctor-inbox-list">
             {% for q in questions %}
                 <article class="doctor-inbox-card" id="question-{{ q.id }}">
@@ -40,7 +48,7 @@
                     <p class="doctor-inbox-preview">{{ q.preview|truncatechars:160 }}</p>
                     <div class="doctor-inbox-card-footer">
                         <span>№{{ q.id }} · <time datetime="{{ q.last_activity|date:'c' }}">{{ q.last_activity|date:"d.m.Y H:i" }}</time></span>
-                        <a href="{% if patient_view %}{% url 'reply_question' q.id %}{% else %}{% url 'answer_question' q.id %}{% endif %}">Відкрити чат →</a>
+                        <a href="{% if patient_view %}{% url 'reply_question' q.id %}{% else %}{% url 'answer_question' q.id %}{% endif %}?next={{ request.get_full_path|urlencode }}">Відкрити чат →</a>
                     </div>
                 </article>
             {% empty %}

@@ -7,12 +7,12 @@
 {% block content %}
 <div class="patient-card-page doctor-appointments">
     <section class="patient-card-panel" aria-labelledby="patient-card-title">
-        <header class="patient-card-heading">
+        <header class="patient-card-heading patient-card-identity-heading">
+            <a href="{% url 'doctor_patients' %}" class="profile-professional-button">← До моїх пацієнтів</a>
             <div>
                 <h2 id="patient-card-title">{{ patient.username }}</h2>
                 <p>Картка пацієнта</p>
             </div>
-            <a href="{% url 'doctor_patients' %}" class="profile-professional-button">← До моїх пацієнтів</a>
         </header>
         <dl class="patient-card-personal">
             <div><dt>Email</dt><dd>{{ patient.user.email|default:"—" }}</dd></div>
@@ -37,12 +37,12 @@
                         {% if apt.is_overdue %}<p class="doctor-appointment-overdue">Минув, очікує висновку</p>{% endif %}
                     </div>
                     <div class="patient-appointment-actions">
-                        <a href="{% url 'appointment_detail' apt.id %}" class="patient-appointment-action">Про прийом</a>
+                        <a href="{% url 'appointment_detail' apt.id %}?next={{ request.get_full_path|urlencode }}%23patient-appointments-title" class="patient-appointment-action">Про прийом</a>
                         {% if apt.status != 'cancelled' %}
                             {% if apt.conclusion %}
-                                <a href="{% url 'view_conclusion' apt.id %}" class="patient-appointment-action">Переглянути висновок</a>
+                                <a href="{% url 'view_conclusion' apt.id %}?next={{ request.get_full_path|urlencode }}%23patient-appointments-title" class="patient-appointment-action">Переглянути висновок</a>
                             {% else %}
-                                <a href="{% url 'create_conclusion' apt.id %}" class="patient-appointment-action">Створити висновок</a>
+                                <a href="{% url 'create_conclusion' apt.id %}?next={{ request.get_full_path|urlencode }}%23patient-appointments-title" class="patient-appointment-action">Створити висновок</a>
                             {% endif %}
                         {% endif %}
                     </div>
@@ -56,9 +56,20 @@
                 <p class="patient-card-empty">Прийомів ще немає.</p>
             {% endfor %}
         </div>
+        {% if appointments_page.has_other_pages %}
+            <nav class="records-pagination" aria-label="Сторінки прийомів пацієнта">
+                {% if appointments_page.has_previous %}
+                    <a href="?{% if appointments_pagination_query %}{{ appointments_pagination_query }}&amp;{% endif %}appointments_page={{ appointments_page.previous_page_number }}#patient-appointments-title">← Попередні</a>
+                {% endif %}
+                <span>Сторінка {{ appointments_page.number }} з {{ appointments_page.paginator.num_pages }}</span>
+                {% if appointments_page.has_next %}
+                    <a href="?{% if appointments_pagination_query %}{{ appointments_pagination_query }}&amp;{% endif %}appointments_page={{ appointments_page.next_page_number }}#patient-appointments-title">Наступні →</a>
+                {% endif %}
+            </nav>
+        {% endif %}
     </section>
 
-    <section class="patient-card-panel" aria-labelledby="patient-parameters-title">
+    <section class="patient-card-panel patient-card-parameters" aria-labelledby="patient-parameters-title">
         <header class="patient-card-heading">
             <div>
                 <h2 id="patient-parameters-title">Показники здоров’я</h2>
@@ -67,7 +78,7 @@
         </header>
         <div class="parameters-grid">
             {% for parameter in patient_parameters %}
-                <article class="parameter-card parameter-{{ parameter.theme }}">
+                <article class="parameter-card parameter-{{ parameter.theme }}" data-parameter="{{ parameter.key }}">
                     <img src="{% static parameter.icon %}" class="parameter-icon" width="64" height="64" alt="">
                     <h3>{{ parameter.label }}</h3>
                     {% if parameter.value != None %}
@@ -80,14 +91,14 @@
             {% endfor %}
         </div>
         <div class="patient-card-links">
-            <a href="{% url 'patient_analytics' patient.id %}" class="profile-professional-button patient-card-primary">Детальна аналітика</a>
+            <a href="{% url 'patient_analytics' patient.id %}?period=month" class="profile-professional-button patient-card-primary">Детальна аналітика</a>
         </div>
     </section>
 
-    <section class="patient-card-panel" aria-labelledby="patient-recent-records-title">
+    <section class="patient-card-panel patient-card-journal" aria-labelledby="patient-recent-records-title">
         <header class="patient-card-heading">
             <h2 id="patient-recent-records-title">Останні записи щоденника</h2>
-            <a href="{% url 'user_records' patient.id %}" class="profile-professional-button">Усі записи щоденника</a>
+            <a href="{% url 'user_records' patient.id %}" class="profile-professional-button" aria-label="Усі записи щоденника">Усі записи<span class="patient-card-journal-link-tail">&nbsp;щоденника</span></a>
         </header>
         <div class="patient-card-recent-records">
             {% for record in records %}
@@ -99,12 +110,23 @@
                         <div><dt>SpO₂</dt><dd>{{ record.spo2|default_if_none:"—" }} %</dd></div>
                         <div><dt>Артеріальний тиск</dt><dd>{{ record.pressure_systolic|default_if_none:"—" }}/{{ record.pressure_diastolic|default_if_none:"—" }} мм рт. ст.</dd></div>
                     </dl>
-                    <a href="{% url 'record_detail' record.pk %}" class="profile-professional-button">Деталі запису</a>
+                    <a href="{% url 'record_detail' record.pk %}?next={{ request.get_full_path|urlencode }}%23patient-recent-records-title" class="profile-professional-button">Деталі запису</a>
                 </details>
             {% empty %}
                 <p class="patient-card-empty">Записів ще немає.</p>
             {% endfor %}
         </div>
+        {% if records_page.has_other_pages %}
+            <nav class="records-pagination" aria-label="Сторінки останніх записів щоденника">
+                {% if records_page.has_previous %}
+                    <a href="?{% if records_pagination_query %}{{ records_pagination_query }}&amp;{% endif %}records_page={{ records_page.previous_page_number }}#patient-recent-records-title">← Попередні</a>
+                {% endif %}
+                <span>Сторінка {{ records_page.number }} з {{ records_page.paginator.num_pages }}</span>
+                {% if records_page.has_next %}
+                    <a href="?{% if records_pagination_query %}{{ records_pagination_query }}&amp;{% endif %}records_page={{ records_page.next_page_number }}#patient-recent-records-title">Наступні →</a>
+                {% endif %}
+            </nav>
+        {% endif %}
     </section>
 </div>
 {% endblock %}

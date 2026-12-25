@@ -1,11 +1,12 @@
 from django.db import models
+from django.utils import timezone
 from .user_profile import UserProfile
 from django.core.validators import MinValueValidator, MaxValueValidator
 
 
 class HealthRecord(models.Model):
     user = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name='records')
-    date = models.DateTimeField(auto_now_add=True)
+    date = models.DateTimeField(default=timezone.now, editable=False)
     updated_at = models.DateTimeField(auto_now=True) 
 
     well_being = models.CharField(max_length=50, blank=True)
