@@ -33,7 +33,7 @@ jobs:
       group: staging-deploy
       cancel-in-progress: false
     env:
-      DEPLOY_HOST: "13.53.125.115"
+      DEPLOY_HOST: "16.192.221.146"
       DEPLOY_USER: admin
       SG_ID: sg-0cb82a80a46178a82
       AWS_REGION: eu-north-1
