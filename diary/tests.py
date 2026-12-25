@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, time
 from io import StringIO
 from unittest.mock import patch
 
@@ -7,7 +7,7 @@ from django.core.management import call_command
 from django.test import TestCase
 from django.utils import timezone
 
-from .models import Appointment, HealthRecord, ICD10Code, MedicalConclusion, Question, QuestionMessage
+from .models import Appointment, HealthRecord, ICD10Code, MedicalConclusion, Question, QuestionMessage, Schedule
 
 
 class MonthlyDemoTests(TestCase):
@@ -23,6 +23,32 @@ class MonthlyDemoTests(TestCase):
 
     def seed(self, apply):
         call_command('seed_demo_work_stats', create_patients=True, apply=apply, stdout=StringIO())
+
+    def test_future_schedule(self):
+        doctor = User.objects.get(username='doctor').userprofile
+        User.objects.create(username='second_patient')
+        short = date(2027, 1, 2)
+        off = date(2027, 1, 1)
+        Schedule.objects.create(doctor=doctor, date=short, start_time=time(10), end_time=time(11))
+        Schedule.objects.create(doctor=doctor, date=off, is_day_off=True)
+        existing = Appointment.objects.create(
+            doctor=doctor, patient=self.patient, status='completed',
+            date=timezone.make_aware(datetime(2026, 12, 29, 10)),
+        )
+        with patch('django.utils.timezone.now', return_value=timezone.make_aware(datetime(2026, 12, 25, 10))):
+            call_command('seed_demo_schedule', stdout=StringIO())
+            self.assertEqual(Appointment.objects.count(), 1)
+            call_command('seed_demo_schedule', apply=True, stdout=StringIO())
+            count = Appointment.objects.count()
+            call_command('seed_demo_schedule', apply=True, stdout=StringIO())
+            self.assertEqual(Appointment.objects.count(), count)
+        visits = Appointment.objects.exclude(pk=existing.pk)
+        self.assertFalse(visits.exclude(status='scheduled').exists())
+        self.assertEqual(visits.filter(date__date=short).count(), 1)
+        self.assertFalse(visits.filter(date__date=off).exists())
+        self.assertFalse(visits.filter(date=existing.date).exists())
+        self.assertEqual(visits.dates('date', 'day').last(), date(2027, 1, 27))
+        self.assertFalse(MedicalConclusion.objects.exists())
 
     def test_preview_rolls_back(self):
         self.seed(False)

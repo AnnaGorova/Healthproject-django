@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       file:
-        description: "demo-defense (усі пацієнти, 30.11–29.12.2026), demo-work-stats, demo-profiles, demo-dashboard, demo-appointments або шлях db/seeds/*.json"
+        description: "demo-schedule (29.12–27.01), demo-defense, demo-work-stats, demo-profiles, demo-dashboard, demo-appointments або шлях db/seeds/*.json"
         required: true
       commit:
         description: "true = застосувати, false = лише перевірка (відкат)"
@@ -49,10 +49,10 @@ jobs:
       - name: Validate seed input
         run: |
           case "$FILE" in
-            demo-defense|demo-work-stats|demo-profiles|demo-dashboard|demo-appointments) exit 0 ;;
+            demo-schedule|demo-defense|demo-work-stats|demo-profiles|demo-dashboard|demo-appointments) exit 0 ;;
             db/seeds/demo-doctor-scenarios.json) test -f "$FILE"; exit $? ;;
             db/seeds/*.json) test -f "$FILE" ;;
-            *) echo "Use demo-defense, demo-work-stats, demo-profiles, demo-dashboard, demo-appointments or db/seeds/*.json" >&2; exit 1 ;;
+            *) echo "Use demo-schedule, demo-defense, demo-work-stats, demo-profiles, demo-dashboard, demo-appointments or db/seeds/*.json" >&2; exit 1 ;;
           esac
           python3 - "$FILE" <<'PY'
           import json, sys
@@ -97,6 +97,7 @@ jobs:
           echo "Mode: $MODE, file: $FILE"
 
           case "$FILE" in
+            demo-schedule) SOURCE=schedule ;;
             demo-defense) SOURCE=defense ;;
             demo-work-stats) SOURCE=work_stats ;;
             demo-profiles) SOURCE=profiles ;;
@@ -152,6 +153,7 @@ jobs:
             flags=()
             if [ "$MODE" = "apply" ]; then flags+=(--apply); fi
             case "$SOURCE" in
+              schedule) dc python manage.py seed_demo_schedule "${flags[@]}" ;;
               defense) dc python manage.py seed_demo_work_stats --defense "${flags[@]}" ;;
               work_stats) dc python manage.py seed_demo_work_stats "${flags[@]}" ;;
               profiles) dc python manage.py seed_demo_profiles "${flags[@]}" ;;
