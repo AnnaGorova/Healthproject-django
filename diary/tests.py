@@ -1,3 +1,64 @@
-from django.test import TestCase
+from datetime import date, datetime
+from io import StringIO
+from unittest.mock import patch
 
-# Create your tests here.
+from django.contrib.auth.models import User
+from django.core.management import call_command
+from django.test import TestCase
+from django.utils import timezone
+
+from .models import Appointment, HealthRecord, ICD10Code, MedicalConclusion, Question, QuestionMessage
+
+
+class MonthlyDemoTests(TestCase):
+    def setUp(self):
+        doctor = User.objects.create(username='doctor').userprofile
+        doctor.username = 'Іванов Іван Іванович'
+        doctor.role = 'doctor'
+        doctor.save()
+        self.patient = User.objects.create(username='patient').userprofile
+        self.patient.username = 'Olga Ivanova'
+        self.patient.save()
+        ICD10Code.objects.create(code='Z00.0', name='Огляд')
+
+    def seed(self, apply):
+        call_command('seed_demo_work_stats', create_patients=True, apply=apply, stdout=StringIO())
+
+    def test_preview_rolls_back(self):
+        self.seed(False)
+        self.assertEqual(User.objects.count(), 2)
+        self.assertFalse(HealthRecord.objects.exists())
+        self.assertFalse(Appointment.objects.exists())
+        self.assertFalse(Question.objects.exists())
+
+    def test_defense_includes_other_patients_and_ends_on_december_29(self):
+        other = User.objects.create(username='another_patient').userprofile
+        with patch('django.utils.timezone.now', return_value=timezone.make_aware(datetime(2026, 12, 25, 10))):
+            for _ in range(2):
+                call_command('seed_demo_work_stats', defense=True, apply=True, stdout=StringIO())
+                for patient in (self.patient, other):
+                    records = HealthRecord.objects.filter(user=patient)
+                    self.assertEqual(records.count(), 30)
+                    dates = records.dates('date', 'day')
+                    self.assertEqual(dates.first(), date(2026, 11, 30))
+                    self.assertEqual(dates.last(), date(2026, 12, 29))
+                    self.assertEqual(Question.objects.filter(patient=patient).count(), 30)
+                    self.assertTrue(MedicalConclusion.objects.filter(patient=patient).exists())
+                    self.assertTrue(Appointment.objects.filter(patient=patient, date__date=date(2026, 12, 29)).exists())
+
+    def test_rolling_month_and_repeat(self):
+        now = timezone.make_aware(datetime(2027, 1, 12, 15, 30))
+        models = (HealthRecord, Appointment, MedicalConclusion, Question, QuestionMessage)
+        with patch('django.utils.timezone.now', return_value=now):
+            self.seed(True)
+            counts = [model.objects.count() for model in models]
+            self.assertTrue(all(counts))
+            self.assertEqual(HealthRecord.objects.filter(user=self.patient).dates('date', 'day').count(), 30)
+            self.assertEqual(Question.objects.dates('created_at', 'day').count(), 30)
+            self.assertFalse(Appointment.objects.filter(status='completed', conclusion__isnull=True).exists())
+            self.assertFalse(Appointment.objects.filter(status='cancelled', conclusion__isnull=False).exists())
+            for model in models:
+                field = 'date' if model in (HealthRecord, Appointment) else 'created_at'
+                self.assertFalse(model.objects.filter(**{f'{field}__gt': now}).exists())
+            self.seed(True)
+            self.assertEqual(counts, [model.objects.count() for model in models])

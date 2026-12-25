@@ -66,8 +66,8 @@ def summarize_daily_statuses(queryset, date_field, status_labels, first_day, day
     ]
 
 
-def get_doctor_work_stats(doctor, days):
-    today = timezone.localdate()
+def get_doctor_work_stats(doctor, days, *, end_date=None):
+    today = end_date or timezone.localdate()
     first_day = today - timedelta(days=days - 1)
     appointments = Appointment.objects.filter(doctor=doctor, date__date__range=(first_day, today))
     completed = appointments.filter(status='completed')
