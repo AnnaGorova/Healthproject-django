@@ -12,7 +12,7 @@ def is_slot_booked(doctor, slot_start):
 
     return Appointment.objects.filter(
         doctor=doctor,
-        status='scheduled',
+        status__in=['scheduled', 'completed'],
         date__gt=slot_start - duration,
         date__lt=slot_start + duration,
     ).exists()

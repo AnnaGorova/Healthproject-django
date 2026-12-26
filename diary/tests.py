@@ -4,7 +4,8 @@ from unittest.mock import patch
 
 from django.contrib.auth.models import User
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import TestCase, override_settings
+from django.urls import reverse
 from django.utils import timezone
 
 from .forms import HealthRecordForm
@@ -37,6 +38,62 @@ class MeasurementInputTests(TestCase):
             form = HealthRecordForm({'record_day': timezone.localdate(), 'temperature': value})
             self.assertIn('temperature', form.errors)
             self.assertFalse(form.non_field_errors())
+
+
+@override_settings(STORAGES={'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'}})
+class RescheduleTests(TestCase):
+    def setUp(self):
+        self.now = timezone.make_aware(datetime(2026, 12, 26, 13, 47))
+        clock = patch('django.utils.timezone.now', return_value=self.now)
+        clock.start()
+        self.addCleanup(clock.stop)
+        user = User.objects.create(username='test_patient')
+        self.client.force_login(user)
+        session = self.client.session
+        session.set_expiry(30 * 86400)
+        session.save()
+        self.doctor = User.objects.create(username='test_doctor').userprofile
+        self.doctor.role = 'doctor'
+        self.doctor.save()
+        self.old = Appointment.objects.create(
+            doctor=self.doctor, patient=user.userprofile, complaints='Контроль тиску',
+            date=timezone.make_aware(datetime(2027, 1, 14, 16, 30)),
+        )
+        self.url = reverse('reschedule_appointment', args=[self.old.pk])
+        self.data = {'date': '2027-01-15', 'time': '10:00', 'complaints': self.old.complaints}
+
+    def test_open_filter_confirm_and_repeat(self):
+        for query in ({}, {'start_date': '15.01.2027'}):
+            response = self.client.get(self.url, query)
+            self.assertContains(response, 'Підтвердити перенесення')
+            self.assertContains(response, self.old.complaints)
+            self.old.refresh_from_db()
+            self.assertEqual(self.old.status, 'scheduled')
+        self.client.post(self.url, self.data)
+        self.old.refresh_from_db()
+        self.assertEqual(self.old.status, 'cancelled')
+        self.assertEqual(self.old.cancelled_by, self.old.patient)
+        response = self.client.post(self.url, self.data, follow=True)
+        self.assertContains(response, 'Цей запис уже не активний')
+        new = Appointment.objects.get(status='scheduled')
+        self.assertEqual(timezone.localtime(new.date).strftime('%Y-%m-%d %H:%M'), '2027-01-15 10:00')
+        self.assertEqual(new.complaints, self.old.complaints)
+
+    def test_unavailable_slot_keeps_original(self):
+        for value in ('16:30', '07:00'):
+            self.client.post(self.url, {'date': '2027-01-14', 'time': value})
+            self.old.refresh_from_db()
+            self.assertEqual(self.old.status, 'scheduled')
+            self.assertEqual(Appointment.objects.count(), 1)
+
+    def test_recheck_deadline_when_submitting(self):
+        with patch('django.utils.timezone.now', return_value=timezone.make_aware(datetime(2027, 1, 13, 16, 30))):
+            self.assertEqual(self.client.get(self.url).status_code, 200)
+        with patch('django.utils.timezone.now', return_value=timezone.make_aware(datetime(2027, 1, 13, 16, 31))):
+            response = self.client.post(self.url, self.data, follow=True)
+            self.assertContains(response, 'щонайменше 24 години')
+            self.old.refresh_from_db()
+            self.assertEqual(self.old.status, 'scheduled')
 
 
 class MonthlyDemoTests(TestCase):

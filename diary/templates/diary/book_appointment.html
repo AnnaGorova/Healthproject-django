@@ -6,10 +6,15 @@
 {% block page_title %}Запис до лікаря{% endblock %}
 
 {% block content %}
+{% if previous %}
+<div class="message message-info" role="status">
+    Ваш запис на {{ previous.date|date:"d.m.Y" }} о {{ previous.date|date:"H:i" }} залишається чинним, доки ви не підтвердите новий час.
+</div>
+{% endif %}
 <section class="patient-booking" aria-labelledby="booking-title">
 <div class="booking-header">
 <div class="booking-heading">
-    <h2 id="booking-title">Запис до лікаря</h2>
+    <h2 id="booking-title">{% if previous %}Перенесення прийому{% else %}Запис до лікаря{% endif %}</h2>
     <div class="booking-doctor">
         <img src="{% static 'diary/images/doctor-avatar.svg' %}" class="booking-doctor-avatar"
              width="72" height="72" alt="">
@@ -115,14 +120,18 @@
         </div>
         <div class="form-group full-width">
             <textarea name="complaints" rows="3" aria-labelledby="booking-complaints-title"
-                      placeholder="Опишіть ваші скарги…"></textarea>
+                      placeholder="Опишіть ваші скарги…">{{ previous.complaints|default:"" }}</textarea>
         </div>
     </div>
     
     <!-- КНОПКИ -->
     <div class="booking-actions">
-        <button type="submit" {% if not has_available_slots %}disabled{% endif %}>Записатися</button>
+        <button type="submit" {% if not has_available_slots %}disabled{% endif %}>{% if previous %}Підтвердити перенесення{% else %}Записатися{% endif %}</button>
+        {% if previous %}
+        <a href="{% url 'my_appointments' %}">Назад до моїх записів</a>
+        {% else %}
         <a href="{% url 'doctors_list' %}">Назад до лікарів</a>
+        {% endif %}
     </div>
 </form>
 </section>

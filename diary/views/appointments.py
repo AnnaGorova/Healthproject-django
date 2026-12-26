@@ -13,6 +13,7 @@ from django.urls import Resolver404, resolve, reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from urllib.parse import urlsplit
 from ..models import Appointment
+from django.db import transaction
 from django.db.models import Q, Count
 from datetime import date, datetime as dt_class, timedelta
 from .access import is_admin_or_superuser
@@ -21,14 +22,41 @@ from .slots import get_available_slots, is_slot_available
 
 @login_required
 def book_appointment(request, doctor_id):
-    """Запис до конкретного лікаря"""
-    doctor = get_object_or_404(
-        UserProfile, id=doctor_id, role='doctor', user__is_active=True
-    )
+    return _booking(request, doctor_id=doctor_id)
+
+
+@login_required
+def reschedule_appointment(request, appointment_id):
+    return _booking(request, appointment_id=appointment_id)
+
+
+@transaction.atomic
+def _booking(request, *, doctor_id=None, appointment_id=None):
     user_profile = request.user.userprofile
-    
     if user_profile.role != 'patient':
         raise PermissionDenied("Тільки пацієнти можуть записуватися")
+
+    previous = None
+    doctors = UserProfile.objects.all()
+    if appointment_id is not None:
+        visits = Appointment.objects.filter(patient=user_profile)
+        if request.method == 'POST':
+            visits = visits.select_for_update()
+        previous = get_object_or_404(visits, pk=appointment_id)
+        if previous.status != 'scheduled':
+            messages.error(request, "Цей запис уже не активний. Перенесення недоступне.")
+            return redirect('my_appointments')
+        if not previous.can_cancel:
+            messages.error(request, "Для перенесення до прийому має залишатися щонайменше 24 години.")
+            return redirect('my_appointments')
+        doctor_id = previous.doctor_id
+
+    if request.method == 'POST':
+        # Serialize bookings for this doctor through the availability check and insert.
+        doctors = doctors.select_for_update(of=('self',))
+    doctor = get_object_or_404(
+        doctors, id=doctor_id, role='doctor', user__is_active=True
+    )
     
     if request.method == 'POST':
         date_str = request.POST.get('date', '').strip()
@@ -38,17 +66,21 @@ def book_appointment(request, doctor_id):
         # 1. Перевірка наявності
         if not date_str or not time_str:
             messages.error(request, "⚠️ Оберіть дату та час")
-            return redirect('book_appointment', doctor_id=doctor_id)
+            return redirect(request.get_full_path())
         
         # 2. Перевірка доступності слоту
         is_available, error_message = is_slot_available(doctor, date_str, time_str)
         
         if not is_available:
             messages.error(request, error_message)
-            return redirect('book_appointment', doctor_id=doctor_id)
+            return redirect(request.get_full_path())
         
         # 3. Створюємо прийом
-        appointment_datetime = dt_class.strptime(f"{date_str} {time_str}", "%Y-%m-%d %H:%M")
+        appointment_datetime = timezone.make_aware(dt_class.strptime(f"{date_str} {time_str}", "%Y-%m-%d %H:%M"))
+        if previous:
+            previous.status = 'cancelled'
+            previous.cancelled_by = user_profile
+            previous.save(update_fields=['status', 'cancelled_by'])
         
         Appointment.objects.create(
             patient=user_profile,
@@ -56,12 +88,13 @@ def book_appointment(request, doctor_id):
             date=appointment_datetime,
             complaints=complaints,
         )
-        messages.success(request, "✅ Ви успішно записані!")
+        messages.success(request, "Прийом успішно перенесено." if previous else "✅ Ви успішно записані!")
         return redirect('my_appointments')
     
     # Показуємо сім календарних днів від обраної дати або від сьогодні.
     today = timezone.localdate()
-    selected_date_text = request.GET.get('start_date', '').strip() or today.strftime('%d.%m.%Y')
+    initial_date = timezone.localdate(previous.date) if previous else today
+    selected_date_text = request.GET.get('start_date', '').strip() or initial_date.strftime('%d.%m.%Y')
     date_field = forms.DateField(
         input_formats=['%d.%m.%Y', '%Y-%m-%d'],
         validators=[MinValueValidator(today), MaxValueValidator(date(9998, 12, 31))],
@@ -73,12 +106,13 @@ def book_appointment(request, doctor_id):
         selected_date = date_field.clean(selected_date_text)
         selected_date_text = selected_date.strftime('%d.%m.%Y')
         period_end = selected_date + timedelta(days=6)
-        slots = get_available_slots(doctor, days=7, start_date=selected_date, include_days_off=True)
+        slots = get_available_slots(doctor, days=7, start_date=selected_date, include_days_off=True, include_completed=True)
     except ValidationError:
         date_error = 'Вкажіть дату у форматі ДД.ММ.РРРР, не раніше сьогоднішньої.'
     
     return render(request, 'diary/book_appointment.html', {
         'doctor': doctor,
+        'previous': previous,
         'slots': slots,
         'selected_date_text': selected_date_text,
         'period_end': period_end,
@@ -119,28 +153,6 @@ def cancel_appointment(request, appointment_id):
     })
 
 
-@login_required
-def reschedule_appointment(request, appointment_id):
-    """Перенесення = скасувати старий + перейти на запис до того ж лікаря"""
-    old_appointment = get_object_or_404(
-        Appointment, 
-        id=appointment_id, 
-        patient=request.user.userprofile
-    )
-    
-    if not old_appointment.can_cancel:
-        messages.error(request, "❌ Перенести можна не пізніше ніж за 24 години")
-        return redirect('my_appointments')
-    
-    # Скасовуємо старий
-    old_appointment.status = 'cancelled'
-    old_appointment.cancelled_by = request.user.userprofile
-    old_appointment.save()
-    
-    messages.info(request, "Оберіть нову дату й час прийому")
-    
-    # Переходимо на сторінку запису до того ж лікаря
-    return redirect('book_appointment', doctor_id=old_appointment.doctor.id)
 
 
 def filter_appointments(request, queryset):
