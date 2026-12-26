@@ -1634,6 +1634,29 @@ body.health-theme {
     backdrop-filter: none;
 }
 
+.health-theme .message-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px clamp(14px, 3vw, 24px);
+    background: #f0f8f6;
+    color: #115e59;
+    border: 1px solid #acd8cf;
+    border-left: 4px solid #14736b;
+    border-radius: 10px;
+    font-weight: 600;
+    line-height: 1.5;
+    backdrop-filter: none;
+}
+
+.health-theme .message-info::before {
+    content: "";
+    flex: 0 0 22px;
+    height: 22px;
+    background: currentColor;
+    mask: url("../images/akar-icons_calendar.svg") center / contain no-repeat;
+}
+
 .health-theme .message-error {
     background: #fff0f1;
     color: #a52e35;

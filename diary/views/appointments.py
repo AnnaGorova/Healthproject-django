@@ -137,7 +137,7 @@ def reschedule_appointment(request, appointment_id):
     old_appointment.cancelled_by = request.user.userprofile
     old_appointment.save()
     
-    messages.info(request, "🔄 Оберіть новий час для запису")
+    messages.info(request, "Оберіть нову дату й час прийому")
     
     # Переходимо на сторінку запису до того ж лікаря
     return redirect('book_appointment', doctor_id=old_appointment.doctor.id)
