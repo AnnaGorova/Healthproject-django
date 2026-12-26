@@ -7,7 +7,36 @@ from django.core.management import call_command
 from django.test import TestCase
 from django.utils import timezone
 
+from .forms import HealthRecordForm
+
 from .models import Appointment, HealthRecord, ICD10Code, MedicalConclusion, Question, QuestionMessage, Schedule
+
+
+class MeasurementInputTests(TestCase):
+    def test_create_and_edit_with_both_separators(self):
+        patient = User.objects.create(username='measurement_patient').userprofile
+        record = None
+        for separator, temperature in [(',', 36.6), ('.', 37.1), (',', 39.5)]:
+            values = dict(temperature=temperature, blood_sugar=5.2, weight=65.7, sleep_hours=7.5)
+            data = {key: str(value).replace('.', separator) for key, value in values.items()}
+            form = HealthRecordForm(dict(data, record_day=timezone.localdate()), instance=record)
+            self.assertTrue(form.is_valid(), form.errors)
+            record = form.save(commit=False)
+            record.user = patient
+            record.save()
+            record.refresh_from_db()
+            for name, value in values.items():
+                self.assertEqual(getattr(record, name), value)
+                self.assertIn('inputmode="decimal"', str(form[name]))
+                self.assertIn('type="text"', str(form[name]))
+        self.assertEqual(HealthRecord.objects.count(), 1)
+        self.assertEqual(record.temperature_risk, 'red')
+
+    def test_invalid_values_still_rejected(self):
+        for value in ('36,6.1', '36,,6', 'abc', '100,0', '29.9'):
+            form = HealthRecordForm({'record_day': timezone.localdate(), 'temperature': value})
+            self.assertIn('temperature', form.errors)
+            self.assertFalse(form.non_field_errors())
 
 
 class MonthlyDemoTests(TestCase):

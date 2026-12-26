@@ -6,6 +6,17 @@ from django.utils import timezone
 from ..models import HealthRecord
 
 
+class MeasurementField(forms.FloatField):
+    # Number inputs can discard commas before the form reaches Django.
+    widget = forms.TextInput(attrs={'inputmode': 'decimal'})
+    default_error_messages = {'invalid': 'Введіть число, наприклад 5,5 або 5.5.'}
+
+    def to_python(self, value):
+        if isinstance(value, str):
+            value = value.replace(',', '.')
+        return super().to_python(value)
+
+
 class HealthRecordForm(forms.ModelForm):
     record_day = forms.DateField(
         label='Дата запису',
@@ -19,6 +30,10 @@ class HealthRecordForm(forms.ModelForm):
        
     class Meta:
         model = HealthRecord
+        field_classes = {
+            name: MeasurementField
+            for name in ('temperature', 'blood_sugar', 'weight', 'sleep_hours')
+        }
         fields = [
             'well_being', 
             'temperature', 
@@ -120,7 +135,7 @@ class HealthRecordForm(forms.ModelForm):
                 has_data = True
                 break
         
-        if not has_data:
+        if not has_data and not self.errors:
             raise forms.ValidationError("Заповніть хоча б один показник, щоб запис мав сенс.")
         
         return cleaned_data
