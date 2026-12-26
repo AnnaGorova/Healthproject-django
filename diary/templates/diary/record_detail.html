@@ -50,8 +50,8 @@
             </div>
             <dl class="record-fields-grid record-detail-grid record-detail-measurements">
                 {% include "diary/includes/record_detail_item.html" with label="Пульс" value=record.heart_rate unit="уд/хв" only %}
-                {% include "diary/includes/record_detail_item.html" with label="Температура" value=record.temperature unit="°C" only %}
-                {% include "diary/includes/record_detail_item.html" with label="Глюкоза" value=record.blood_sugar unit="ммоль/л" only %}
+                {% include "diary/includes/record_detail_item.html" with label="Температура" value=record.temperature|floatformat:"1u" unit="°C" only %}
+                {% include "diary/includes/record_detail_item.html" with label="Глюкоза" value=record.blood_sugar|floatformat:"1u" unit="ммоль/л" only %}
                 {% include "diary/includes/record_detail_item.html" with label="SpO₂" value=record.spo2 unit="%" only %}
             </dl>
         </section>

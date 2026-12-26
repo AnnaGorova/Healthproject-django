@@ -11,6 +11,11 @@ class MeasurementField(forms.FloatField):
     widget = forms.TextInput(attrs={'inputmode': 'decimal'})
     default_error_messages = {'invalid': 'Введіть число, наприклад 5,5 або 5.5.'}
 
+    def prepare_value(self, value):
+        if isinstance(value, float) and abs(value - round(value, 1)) < 1e-12:
+            return round(value, 1)
+        return super().prepare_value(value)
+
     def to_python(self, value):
         if isinstance(value, str):
             value = value.replace(',', '.')
@@ -90,6 +95,12 @@ class HealthRecordForm(forms.ModelForm):
         self.today = timezone.localdate()
         self.original_day = timezone.localdate(self.instance.date) if self.instance.pk else self.today
         self.initial['record_day'] = self.original_day
+
+    def clean_blood_sugar(self):
+        value = self.cleaned_data['blood_sugar']
+        if value is not None and value != round(value, 1):
+            raise forms.ValidationError('Вкажіть глюкозу з точністю до десятих, наприклад 4,9.')
+        return value
 
     def clean_record_day(self):
         day = self.cleaned_data['record_day']

@@ -135,7 +135,7 @@ class Command(BaseCommand):
                     'well_being': 'Добре', 'temperature': 36.5 + (index % 4) / 10,
                     'heart_rate': 70 + index % 8, 'spo2': 97 + index % 3,
                     'pressure_systolic': 115 + index % 9, 'pressure_diastolic': 74 + index % 6,
-                    'blood_sugar': 4.8 + (index % 6) / 10, 'weight': 65 + (index % 4) / 10,
+                    'blood_sugar': (48 + index % 6) / 10, 'weight': 65 + (index % 4) / 10,
                     'sleep_hours': 7 + (index % 3) / 2, 'steps': 5700 + (index % 8) * 400,
                     'water_intake': 1600 + (index % 5) * 100, 'calories': 1850 + (index % 5) * 75,
                     'mood': 'good', 'pain_level': index % 2, 'energy_level': 6 + index % 4,

@@ -14,6 +14,13 @@ from .models import Appointment, HealthRecord, ICD10Code, MedicalConclusion, Que
 
 
 class MeasurementInputTests(TestCase):
+    def test_glucose_precision(self):
+        for value in ('4,91', '4.91'):
+            form = HealthRecordForm(dict(record_day=timezone.localdate(), blood_sugar=value))
+            self.assertIn('blood_sugar', form.errors)
+        form = HealthRecordForm(instance=HealthRecord(blood_sugar=4.8 + 0.1))
+        self.assertEqual(form['blood_sugar'].value(), 4.9)
+
     def test_create_and_edit_with_both_separators(self):
         patient = User.objects.create(username='measurement_patient').userprofile
         record = None
