@@ -908,6 +908,7 @@
 .health-theme .patient-record-edit:hover { background: #12532b; color: #fff; }
 .health-theme .patient-records-list { display: grid; gap: 16px; }
 .health-theme .records-period-filter {
+    container: records-filter / inline-size;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -1033,6 +1034,24 @@
 .health-theme .records-date-form { display: flex; align-items: flex-end; flex-wrap: wrap; flex-basis: 100%; gap: 12px; margin: 0; }
 .health-theme .records-period-filter:not(:has(.records-custom-period[open])) .records-date-form { display: none; }
 .health-theme .records-date-form label { display: block; margin-bottom: 6px; color: #64748b; font-size: 13px; }
+@container records-filter (min-width: 940px) {
+    .health-theme .records-period-links,
+    .health-theme .records-custom-period {
+        align-self: flex-start;
+        margin-top: 1px;
+    }
+    .health-theme .records-date-form {
+        flex: 1 0 500px;
+        align-items: center;
+    }
+    .health-theme .records-date-form > div:has(> label) {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .health-theme .records-date-form label { margin-bottom: 0; }
+    .health-theme .records-date-form .records-date-control input[type="text"] { width: 152px; }
+}
 .health-theme .records-date-form input[type="text"] {
     box-sizing: border-box;
     width: 170px;
