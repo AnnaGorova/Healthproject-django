@@ -175,3 +175,8 @@ DOMAIN = config('DOMAIN', default='127.0.0.1:8000')
 
 # ===== ЧАС ЖИТТЯ ПОСИЛАННЯ =====
 PASSWORD_RESET_TIMEOUT = 86400  # 24 години
+
+# ===== HTTPS за nginx =====
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
