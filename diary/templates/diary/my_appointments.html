@@ -20,7 +20,11 @@
         {% for appointment in appointments %}
             <article class="patient-appointment-card" id="appointment-{{ appointment.id }}">
                 <div class="patient-appointment-doctor">
-                    <span class="patient-appointment-status status-{{ appointment.status }}">{{ appointment.status_label }}</span>
+                    {% if appointment.time_elapsed %}
+                        <span class="patient-appointment-status status-completed">Час минув</span>
+                    {% else %}
+                        <span class="patient-appointment-status status-{{ appointment.status }}">{{ appointment.status_label }}</span>
+                    {% endif %}
                     <div class="patient-appointment-doctor-summary">
                         <img src="{% static 'diary/images/doctor-avatar.svg' %}" width="48" height="48" alt="" class="patient-appointment-avatar">
                         <div class="patient-appointment-doctor-info">
@@ -33,6 +37,10 @@
                     {% if appointment.can_cancel %}
                         <a href="{% url 'reschedule_appointment' appointment.id %}" class="patient-appointment-action appointment-action-reschedule">Перенести</a>
                         <a href="{% url 'cancel_appointment' appointment.id %}" class="patient-appointment-action appointment-action-cancel">Скасувати</a>
+                    {% elif not appointment.conclusion and appointment.time_elapsed %}
+                        <p class="appointment-actions-notice appointment-actions-overdue">
+                            Час прийому минув. Очікується висновок лікаря.
+                        </p>
                     {% elif not appointment.conclusion %}
                         <p class="appointment-actions-notice">
                             {% if appointment.status == 'cancelled' %}

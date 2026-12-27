@@ -155,13 +155,19 @@ def cancel_appointment(request, appointment_id):
 
 
 
-def filter_appointments(request, queryset):
+def filter_appointments(request, queryset, *, patient_view=False):
     """Фільтрація й сортування прийомів за статусом через ?status=..."""
     status_map = {
-        'active': 'scheduled',
-        'completed': 'completed',
-        'cancelled': 'cancelled',
+        'active': Q(status='scheduled'),
+        'completed': Q(status='completed'),
+        'cancelled': Q(status='cancelled'),
     }
+    if patient_view:
+        # Schedule обмежує тривалість прийому 30 хвилинами (slot_duration_30).
+        cutoff = timezone.now() - timedelta(minutes=30)
+        queryset = queryset.annotate(time_elapsed=Q(status='scheduled', date__lt=cutoff))
+        status_map['active'] &= Q(time_elapsed=False)
+        status_map['completed'] |= Q(time_elapsed=True)
 
     current = request.GET.get('status', 'active')
     if current not in status_map and current != 'all':
@@ -169,13 +175,13 @@ def filter_appointments(request, queryset):
 
     counts = queryset.aggregate(
         total=Count('id'),
-        scheduled=Count('id', filter=Q(status='scheduled')),
-        completed=Count('id', filter=Q(status='completed')),
-        cancelled=Count('id', filter=Q(status='cancelled')),
+        scheduled=Count('id', filter=status_map['active']),
+        completed=Count('id', filter=status_map['completed']),
+        cancelled=Count('id', filter=status_map['cancelled']),
     )
 
     if current in status_map:
-        queryset = queryset.filter(status=status_map[current])
+        queryset = queryset.filter(status_map[current])
 
     # активні: найближчі першими; решта: найновіші першими
     queryset = queryset.order_by('date' if current == 'active' else '-date')
@@ -198,7 +204,7 @@ def my_appointments(request):
         patient=user_profile
     ).select_related('doctor__doctor_profile', 'cancelled_by', 'conclusion__icd10')
 
-    appointments, current_status, counts = filter_appointments(request, appointments)
+    appointments, current_status, counts = filter_appointments(request, appointments, patient_view=True)
 
     # Однакові дати впорядковуємо за ID, щоб записи не повторювалися між сторінками.
     descending = current_status != 'active'

@@ -1901,6 +1901,11 @@ body.health-theme {
     text-align: center;
     overflow-wrap: anywhere;
 }
+.health-theme .appointment-actions-notice.appointment-actions-overdue {
+    background: #fff4e5;
+    border-color: #f2ce9d;
+    color: #85430c;
+}
 .health-theme .patient-appointment-action.appointment-action-reschedule::before,
 .health-theme .patient-appointment-action.appointment-action-cancel::before {
     content: '';

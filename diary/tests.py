@@ -1,4 +1,4 @@
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 from io import StringIO
 from unittest.mock import patch
 
@@ -68,6 +68,43 @@ class RescheduleTests(TestCase):
         )
         self.url = reverse('reschedule_appointment', args=[self.old.pk])
         self.data = {'date': '2027-01-15', 'time': '10:00', 'complaints': self.old.complaints}
+
+    def test_patient_notice_after_appointment_ends(self):
+        for minutes in (60, -15, -30, -31):
+            with self.subTest(minutes=minutes):
+                self.old.date = self.now + timedelta(minutes=minutes)
+                self.old.save()
+                page = self.client.get(reverse('my_appointments'), {'status': 'all'})
+                if minutes < -30:
+                    self.assertContains(page, 'Очікується висновок лікаря')
+                    self.assertNotContains(page, 'Перенесення та скасування вже недоступні')
+                else:
+                    self.assertNotContains(page, 'Очікується висновок лікаря')
+                    self.assertContains(page, 'Перенесення та скасування вже недоступні')
+
+    def test_elapsed_visit_moves_only_for_patient(self):
+        self.old.date = self.now - timedelta(hours=1)
+        self.old.save()
+        url = reverse('my_appointments')
+        active = self.client.get(url)
+        self.assertNotContains(active, f'id="appointment-{self.old.pk}"')
+        self.assertEqual(active.context['counts'], dict(total=1, scheduled=0, completed=1, cancelled=0))
+        completed = self.client.get(url, {'status': 'completed'})
+        self.assertContains(completed, 'Очікується висновок лікаря')
+        self.assertContains(completed, 'Час минув')
+        self.client.force_login(self.doctor.user)
+        doctor = self.client.get(reverse('doctor_appointments'))
+        self.assertContains(doctor, 'Минув, очікує висновку')
+
+    def test_no_overdue_notice_for_cancelled_or_completed_visits(self):
+        self.old.date = self.now - timedelta(days=1)
+        for status in ('cancelled', 'completed'):
+            with self.subTest(status=status):
+                self.old.status = status
+                self.old.save()
+                page = self.client.get(reverse('my_appointments'), {'status': status})
+                self.assertContains(page, f'id="appointment-{self.old.pk}"')
+                self.assertNotContains(page, 'Очікується висновок лікаря')
 
     def test_open_filter_confirm_and_repeat(self):
         for query in ({}, {'start_date': '15.01.2027'}):
