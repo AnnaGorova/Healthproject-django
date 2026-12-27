@@ -1043,6 +1043,7 @@
     .health-theme .records-date-form {
         flex: 1 0 500px;
         align-items: center;
+        justify-content: flex-end;
     }
     .health-theme .records-date-form > div:has(> label) {
         display: flex;
