@@ -1,6 +1,8 @@
 from django import forms
 from django.contrib.auth.models import User
 
+from diary.models import UserProfile
+
 
 class UserCreateForm(forms.ModelForm):
     """Форма створення User без пароля (для адмінки)"""
@@ -11,6 +13,10 @@ class UserCreateForm(forms.ModelForm):
         ('admin', 'Адміністратор'),
     ]
     
+    gender = UserProfile._meta.get_field('gender').formfield(
+        label='Стать', required=True,
+    )
+
     role = forms.ChoiceField(
         choices=ROLE_CHOICES,
         label='Роль',
@@ -50,12 +56,19 @@ class UserCreateForm(forms.ModelForm):
             'username': 'Технічний логін — не показується пацієнтам',
         }
     
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in ('email', 'first_name', 'last_name'):
+            self.fields[name].required = True
+            self.fields[name].widget.is_required = True
+
     def save(self, commit=True):
         """Зберігає User без пароля + запам'ятовує роль"""
         user = super().save(commit=False)
         user.set_unusable_password()
         # Запам'ятати роль у тимчасовому атрибуті
         user._pending_role = self.cleaned_data.get('role', 'patient')
+        user._pending_gender = self.cleaned_data['gender']
         if commit:
             user.save()
         return user

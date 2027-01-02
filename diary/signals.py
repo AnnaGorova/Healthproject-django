@@ -28,7 +28,7 @@ def create_user_profile(sender, instance, created, raw=False, **kwargs):
         profile = UserProfile.objects.create(
             user=instance,
             username=full_name,
-           
+            gender=getattr(instance, '_pending_gender', ''),
             role=role,
         )
         
